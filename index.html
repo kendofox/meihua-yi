@@ -421,11 +421,12 @@ function calcTime(y,mo,d,h,mi,question,methodLabel){
   var uN=(s1%8)||8,lN=(s2%8)||8,dong=(s2%6)||6;
   var ug=n2g(uN),lg=n2g(lN);
   var y6=lg.lines.concat(ug.lines),b6=[false,false,false,false,false,false];b6[dong-1]=true;
-  var calc='<div class="calc-row" style="margin-bottom:1rem">農曆：<b>'+lunarText(l)+' '+SC[sz]+'</b><br>'+
+  var shi=h===23?'晚子時':(h===0?'早子時':SC[sz]);
+  var calc='<div class="calc-row" style="margin-bottom:1rem">農曆：<b>'+lunarText(l)+' '+shi+'</b><br>'+
     '上卦：年('+ZHI[yz]+')'+yn+' ＋ 月'+l.m+(l.leap?'(閏)':'')+' ＋ 日'+l.d+' ＝ '+s1+' ÷ 8 餘 <b>'+(s1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b><br>'+
     '下卦：'+s1+' ＋ 時('+ZHI[sz]+')'+sc+' ＝ '+s2+' ÷ 8 餘 <b>'+(s2%8)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+s2+' ÷ 6 餘 <b>'+(s2%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
   // 試算表「數字/時間」欄：第一行農曆、第二行國曆
-  var dtStr=lunarText(l).replace(' ','')+' '+SC[sz]+'\n（'+y+'/'+mo+'/'+d+' '+pad(h)+':'+pad(mi)+'）';
+  var dtStr=lunarText(l).replace(' ','')+' '+shi+'\n（'+y+'/'+mo+'/'+d+' '+pad(h)+':'+pad(mi)+'）';
   renderResult(y6,b6,'time-result',methodLabel,question,dtStr);
   document.getElementById('time-result').innerHTML+=calc;
   return true;
