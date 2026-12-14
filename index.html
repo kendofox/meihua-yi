@@ -423,7 +423,8 @@ function calcTime(y,mo,d,h,mi,question,methodLabel){
   var calc='<div class="calc-row" style="margin-bottom:1rem">農曆：<b>'+lunarText(l)+' '+SC[sz]+'</b>'+(h===23?'（23 點後算隔天）':'')+'<br>'+
     '上卦：年('+ZHI[yz]+')'+yn+' ＋ 月'+l.m+(l.leap?'(閏)':'')+' ＋ 日'+l.d+' ＝ '+s1+' ÷ 8 餘 <b>'+(s1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b><br>'+
     '下卦：'+s1+' ＋ 時('+ZHI[sz]+')'+sc+' ＝ '+s2+' ÷ 8 餘 <b>'+(s2%8)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+s2+' ÷ 6 餘 <b>'+(s2%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
-  var dtStr=y+'/'+mo+'/'+d+' '+pad(h)+':'+pad(mi);
+  // 試算表「數字/時間」欄：第一行農曆、第二行國曆
+  var dtStr=lunarText(l).replace(' ','')+' '+SC[sz]+'\n（'+y+'/'+mo+'/'+d+' '+pad(h)+':'+pad(mi)+'）';
   renderResult(y6,b6,'time-result',methodLabel,question,dtStr);
   document.getElementById('time-result').innerHTML+=calc;
   return true;
