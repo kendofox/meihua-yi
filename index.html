@@ -206,14 +206,14 @@ input::placeholder{color:#555}
         <b style="color:#d4a84b;font-weight:500">起卦一律用農曆</b>（選國曆輸入時，會先換算成農曆）<br>
         年 = 農曆年的地支數（子1、丑2…亥12，正月初一換年）<br>
         月、日 = 農曆的月、日（閏月照本月數，例如閏六月算 6）<br>
-        時 = 時辰數，晚上 23 點起算隔天<br><br>
+        時 = 時辰數；過 00:00 才算隔天（23 點的晚子時仍算當天）<br><br>
         <b style="color:#d4a84b;font-weight:500">時辰對照（子時從23:00起）</b><br>
         子=1(23-00) 丑=2(01-02) 寅=3(03-04) 卯=4(05-06) 辰=5(07-08) 巳=6(09-10)<br>
         午=7(11-12) 未=8(13-14) 申=9(15-16) 酉=10(17-18) 戌=11(19-20) 亥=12(21-22)<br><br>
         <b style="color:#d4a84b;font-weight:500">上卦</b> = (年+月+日) ÷ 8 取餘　　
         <b style="color:#d4a84b;font-weight:500">下卦</b> = (年+月+日+時) ÷ 8 取餘　　
         <b style="color:#d4a84b;font-weight:500">動爻</b> = (年+月+日+時) ÷ 6 取餘<br><br>
-        干支曆只供查看、不參與起卦：年在立春換、月在交節時刻換、日在 23 點換。
+        干支曆只供查看、不參與起卦：年在立春換、月在交節時刻換、日在 00:00 換。
       </div>
     </div>
   </div>
@@ -382,15 +382,15 @@ function lunarToSolar(ly,idx,d){
   var n=info.start;for(var i=0;i<idx;i++)n+=info.months[i].days;
   return fromDayNo(n+d-1);
 }
-// 國曆日期＋幾點 → 起卦用的農曆（23 點起算隔天）
-function lunarAt(y,m,d,h){var s=fromDayNo(dayNo(y,m,d)+(h===23?1:0));return solarToLunar(s.y,s.m,s.d);}
+// 國曆日期 → 起卦用的農曆（00:00 換日，23 點仍算當天）
+function lunarAt(y,m,d){return solarToLunar(y,m,d);}
 function yearGZ(y){return GAN[(y-4)%10]+ZHI[(y-4)%12];}
 function lunarText(l){return yearGZ(l.y)+'年 '+(l.leap?'閏':'')+LMONTH[l.m-1]+'月'+LDAY[l.d-1];}
 // 清代寫法：每個時辰分「初、正」兩半，各四刻，一刻 15 分
 function keText(h,mi){return ZHI[getSC(h)]+(h%2===1?'初':'正')+KE[Math.floor(mi/15)];}
 // 某年第 k 個「節」的交節時刻（k=0 小寒 … 11 大雪），表內是台灣時間
 function jieTime(y,k){var m=JIE[y][k].match(/^(\d+)-(\d+) (\d+):(\d+)$/);return Date.UTC(y,m[1]-1,+m[2],m[3]-8,+m[4]);}
-// 干支曆（到日）：年以立春、月以十二節為界，日 23 點換
+// 干支曆（到日）：年以立春、月以十二節為界，日 00:00 換
 function ganzhiText(t){
   var y=t.getFullYear(),now=t.getTime();
   if(!HAS_CAL||!JIE[y])return '—';
@@ -398,11 +398,12 @@ function ganzhiText(t){
   var gy=now>=jieTime(y,1)?y:y-1;
   var mz=k<0?0:(k+1)%12;
   var mg=(((gy-4)%10)*2+2+(mz+10)%12)%10;
-  var n=dayNo(y,t.getMonth()+1,t.getDate())+(t.getHours()===23?1:0);
+  var n=dayNo(y,t.getMonth()+1,t.getDate());
   var di=((n-dayNo(2000,1,1)+54)%60+60)%60; // 2000/1/1 是戊午日
   return yearGZ(gy)+'年 '+GAN[mg]+ZHI[mz]+'月 '+GAN[di%10]+ZHI[di%12]+'日';
 }
 
+// 時柱：23 點的晚子時，日柱仍是當天，時干照隔天的日干起
 function gzTimeText(t){
   var h=t.getHours(),sz=getSC(h);
   var n=dayNo(t.getFullYear(),t.getMonth()+1,t.getDate())+(h===23?1:0);
@@ -420,7 +421,7 @@ function calcTime(y,mo,d,h,mi,question,methodLabel){
   var uN=(s1%8)||8,lN=(s2%8)||8,dong=(s2%6)||6;
   var ug=n2g(uN),lg=n2g(lN);
   var y6=lg.lines.concat(ug.lines),b6=[false,false,false,false,false,false];b6[dong-1]=true;
-  var calc='<div class="calc-row" style="margin-bottom:1rem">農曆：<b>'+lunarText(l)+' '+SC[sz]+'</b>'+(h===23?'（23 點後算隔天）':'')+'<br>'+
+  var calc='<div class="calc-row" style="margin-bottom:1rem">農曆：<b>'+lunarText(l)+' '+SC[sz]+'</b><br>'+
     '上卦：年('+ZHI[yz]+')'+yn+' ＋ 月'+l.m+(l.leap?'(閏)':'')+' ＋ 日'+l.d+' ＝ '+s1+' ÷ 8 餘 <b>'+(s1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b><br>'+
     '下卦：'+s1+' ＋ 時('+ZHI[sz]+')'+sc+' ＝ '+s2+' ÷ 8 餘 <b>'+(s2%8)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+s2+' ÷ 6 餘 <b>'+(s2%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
   // 試算表「數字/時間」欄：第一行農曆、第二行國曆
