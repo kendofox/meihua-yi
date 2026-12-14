@@ -14,6 +14,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 #sig{display:inline-block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 [id^="save-btn-"]{display:none}
 body.show-save [id^="save-btn-"]{display:inline-block}
+body:not(.show-save) .calc-row,body:not(.show-save) .owner-only{display:none}
 .tabs{display:flex;gap:4px;margin-bottom:1rem;border-bottom:1px solid #333}
 .tab{padding:8px 16px;font-size:14px;cursor:pointer;border:none;background:none;color:#888;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.active{color:#f0f0f0;border-bottom-color:#d4a84b;font-weight:500}
@@ -48,7 +49,19 @@ input::placeholder{color:#555}
 .q-input::placeholder{color:#555}
 .num-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .time-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
-@media(max-width:540px){.time-cols{grid-template-columns:1fr}}
+@media(max-width:700px){.time-cols{grid-template-columns:1fr}}
+.time-rows{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px 8px;align-items:baseline;margin:6px 0 12px}
+.time-rows .row{display:contents}
+.time-rows .row .v:nth-child(1){grid-column:2}
+.time-rows .v:nth-child(3){margin-left:14px}
+.time-rows .k{font-size:12px;color:#888;margin-right:4px;white-space:nowrap}
+#time-gz .v:nth-child(3){white-space:normal;word-break:keep-all}
+.time-rows .v{font-size:15px;font-weight:500;color:#f0f0f0;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:370px){.time-rows{column-gap:5px}.time-rows .v{font-size:13px}.time-rows .k{margin-right:0}.time-rows .v:nth-child(3){margin-left:6px}}
+.date-line,.time-pick{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:#888;font-size:14px}
+.date-line input,.date-line select,.time-pick select{display:block;flex:1.05 1 0;width:0;min-width:0;height:40px;border:1px solid #444;border-radius:8px;padding:8px 6px;font-size:14px;background:#2c2c2c;color:#e8e8e8;color-scheme:dark}
+.date-line select.sel-month{flex-grow:1.65}
+.date-line input:focus,.date-line select:focus,.time-pick select:focus{outline:none;border-color:#d4a84b}
 .board-wrap{overflow-x:auto;margin-top:8px}
 .board{display:flex;align-items:flex-end;gap:0;min-width:620px}
 .zone{display:flex;gap:16px;align-items:flex-end}
@@ -123,7 +136,7 @@ input::placeholder{color:#555}
         <div><div class="field-label">動爻數字</div><input type="number" id="n3" placeholder="如 3" min="1"></div>
         <div><div class="field-label">問事內容</div><input type="text" id="q-number" placeholder="輸入問事概要（可留空）"></div>
       </div>
-      <div class="hint" style="margin-bottom:10px">先天八卦數：乾1 兌2 離3 震4 巽5 坎6 艮7 坤8 ｜ 各數÷8取餘（餘0=8），動爻÷6取餘（餘0=6）</div>
+      <div class="hint owner-only" style="margin-bottom:10px">先天八卦數：乾1 兌2 離3 震4 巽5 坎6 艮7 坤8 ｜ 各數÷8取餘（餘0=8），動爻÷6取餘（餘0=6）</div>
       <div id="num-calc-preview"></div>
       <div class="flex-row">
         <button class="btn pri" onclick="calcNumber()">起卦</button>
@@ -139,25 +152,41 @@ input::placeholder{color:#555}
   <div class="panel" id="panel-time">
     <div class="time-cols">
       <div class="sec" style="margin-bottom:0">
-        <div class="sec-title">現在時間起卦（國曆計算）</div>
-        <div id="time-display" style="font-size:18px;font-weight:500;color:#f0f0f0;margin:6px 0;font-variant-numeric:tabular-nums"></div>
-        <div id="time-detail" style="font-size:12px;color:#888;margin-bottom:12px"></div>
+        <div class="sec-title">現在時間起卦</div>
+        <div class="time-rows">
+          <span class="k">國曆</span><span class="row" id="time-display"></span>
+          <span class="k">農曆</span><span class="row" id="time-lunar"></span>
+          <span class="k">干支</span><span class="row" id="time-gz"></span>
+        </div>
         <div class="q-row">
           <span class="q-label">問事：</span>
           <input class="q-input" type="text" id="q-time-now" placeholder="輸入問事概要（可留空）">
         </div>
         <div class="flex-row">
-          <button class="btn pri" onclick="calcTimeNow()">以現在時間起卦（國曆計算）</button>
+          <button class="btn pri" onclick="calcTimeNow()">以現在時間起卦</button>
           <button class="btn green" id="save-btn-time-now" disabled onclick="openSaveModal('time-now')">儲存/上傳</button>
           <span id="save-badge-time-now" class="sync-badge"></span>
         </div>
       </div>
       <div class="sec" style="margin-bottom:0">
-        <div class="sec-title">指定時間起卦（國曆計算）</div>
-        <div style="margin-bottom:10px">
-          <div class="field-label">選擇時間</div>
-          <input type="datetime-local" id="custom-time">
+        <div class="sec-title">指定時間起卦</div>
+        <div class="flex-row" style="margin-bottom:10px">
+          <button class="btn on" id="cal-lunar" onclick="setCal('lunar')">農曆</button>
+          <button class="btn" id="cal-solar" onclick="setCal('solar')">國曆</button>
         </div>
+        <div class="field-label">日期</div>
+        <div id="input-lunar" class="date-line">
+          <input type="number" id="lunar-year" min="1901" max="2100" aria-label="年" oninput="fillLunarMonths()"><span>年</span>
+          <select id="lunar-month" class="sel-month" aria-label="農曆月" onchange="fillLunarDays()"></select>
+          <select id="lunar-day" aria-label="農曆日"></select>
+        </div>
+        <div id="input-solar" class="date-line" style="display:none">
+          <input type="number" id="solar-year" min="1901" max="2100" aria-label="年" oninput="fillSolarDays()"><span>年</span>
+          <select id="solar-month" class="sel-month" aria-label="國曆月" onchange="fillSolarDays()"></select>
+          <select id="solar-day" aria-label="國曆日"></select>
+        </div>
+        <div class="field-label">時間</div>
+        <div class="time-pick"><select id="t-hour" aria-label="時"></select><span>時</span><select id="t-min" aria-label="分"></select><span>分</span></div>
         <div class="q-row">
           <span class="q-label">問事：</span>
           <input class="q-input" type="text" id="q-time-custom" placeholder="輸入問事概要（可留空）">
@@ -170,21 +199,27 @@ input::placeholder{color:#555}
         </div>
       </div>
     </div>
-    <div class="sec">
+    <div id="time-result"></div>
+    <div class="sec owner-only">
       <div class="sec-title">時間起卦取數說明</div>
       <div class="hint">
+        <b style="color:#d4a84b;font-weight:500">起卦一律用農曆</b>（選國曆輸入時，會先換算成農曆）<br>
+        年 = 農曆年的地支數（子1、丑2…亥12，正月初一換年）<br>
+        月、日 = 農曆的月、日（閏月照本月數，例如閏六月算 6）<br>
+        時 = 時辰數，晚上 23 點起算隔天<br><br>
         <b style="color:#d4a84b;font-weight:500">時辰對照（子時從23:00起）</b><br>
         子=1(23-00) 丑=2(01-02) 寅=3(03-04) 卯=4(05-06) 辰=5(07-08) 巳=6(09-10)<br>
         午=7(11-12) 未=8(13-14) 申=9(15-16) 酉=10(17-18) 戌=11(19-20) 亥=12(21-22)<br><br>
         <b style="color:#d4a84b;font-weight:500">上卦</b> = (年+月+日) ÷ 8 取餘　　
-        <b style="color:#d4a84b;font-weight:500">下卦</b> = (年+月+日+時辰序) ÷ 8 取餘　　
-        <b style="color:#d4a84b;font-weight:500">動爻</b> = (年+月+日+時辰序) ÷ 6 取餘
+        <b style="color:#d4a84b;font-weight:500">下卦</b> = (年+月+日+時) ÷ 8 取餘　　
+        <b style="color:#d4a84b;font-weight:500">動爻</b> = (年+月+日+時) ÷ 6 取餘<br><br>
+        干支曆只供查看、不參與起卦：年在立春換、月在交節時刻換、日在 23 點換。
       </div>
     </div>
-    <div id="time-result"></div>
   </div>
 </div>
 
+<script src="calendar-data.js"></script>
 <script>
 var WEBHOOK='https://script.google.com/macros/s/AKfycbzVNBL92SwL3HWMPQ-yjlSPDqFhKtf_p5AD862pNRFNPpld2w9x1ZUDNiXN2gUCuHJZKg/exec';
 var BAGUA=[
@@ -309,24 +344,151 @@ function renderResult(yao6,bian6,container,method,question,detail){
   var qTag=q?'<div style="font-size:13px;color:#888;margin-bottom:8px">問事：'+q+'</div>':'';
   document.getElementById(container).innerHTML='<div class="sec">'+qTag+'<div class="sec-title">卦象結果 — '+method+'</div><div class="board-wrap"><div class="board">'+lz+'<div class="board-sep"></div>'+rz+'</div></div></div>';
 }
-function calcFromDate(dt,question,methodLabel,detailLabel){
-  var y=dt.getFullYear(),mo=dt.getMonth()+1,d=dt.getDate(),h=dt.getHours();
-  var sc=scN(h),scName=SC[getSC(h)];
-  var uN=((y+mo+d)%8)||8,lN=((y+mo+d+sc)%8)||8,dong=(y+mo+d+sc)%6||6;
+// ===== 曆法換算（對照表在 calendar-data.js） =====
+var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+var ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+var LMONTH=['正','二','三','四','五','六','七','八','九','十','十一','十二'];
+var LDAY=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+var KE=['初刻','一刻','二刻','三刻'];
+var HAS_CAL=typeof LUNAR!=='undefined'&&typeof JIE!=='undefined';
+// 日期用「1970 年起第幾天」計算，不受時區和日光節約影響
+function dayNo(y,m,d){return Math.round(Date.UTC(y,m-1,d)/86400000);}
+function fromDayNo(n){var t=new Date(n*86400000);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()};}
+function inRange(y,m,d){var n=dayNo(y,m,d);return n>=dayNo(1901,2,19)&&n<=dayNo(2100,12,31);}
+function lunarYear(y){
+  var r=HAS_CAL&&LUNAR[y];if(!r)return null;
+  var md=r[0].split('-'),leap=r[1],bits=r[2],months=[];
+  for(var i=0;i<bits.length;i++){
+    months.push({m:(leap&&i>=leap)?i:i+1,leap:!!leap&&i===leap,days:bits.charAt(i)==='1'?30:29});
+  }
+  return{start:dayNo(y,+md[0],+md[1]),months:months};
+}
+function solarToLunar(y,m,d){
+  var n=dayNo(y,m,d),ly=y,info=lunarYear(ly);
+  if(!info||n<info.start){ly=y-1;info=lunarYear(ly);}
+  if(!info||n<info.start)return null;
+  var off=n-info.start;
+  for(var i=0;i<info.months.length;i++){
+    var mm=info.months[i];
+    if(off<mm.days)return{y:ly,m:mm.m,leap:mm.leap,d:off+1,idx:i};
+    off-=mm.days;
+  }
+  return null;
+}
+// idx 是該年第幾個月（0 起算，閏月也占一格）
+function lunarToSolar(ly,idx,d){
+  var info=lunarYear(ly);
+  if(!info||!info.months[idx]||d<1||d>info.months[idx].days)return null;
+  var n=info.start;for(var i=0;i<idx;i++)n+=info.months[i].days;
+  return fromDayNo(n+d-1);
+}
+// 國曆日期＋幾點 → 起卦用的農曆（23 點起算隔天）
+function lunarAt(y,m,d,h){var s=fromDayNo(dayNo(y,m,d)+(h===23?1:0));return solarToLunar(s.y,s.m,s.d);}
+function yearGZ(y){return GAN[(y-4)%10]+ZHI[(y-4)%12];}
+function lunarText(l){return yearGZ(l.y)+'年 '+(l.leap?'閏':'')+LMONTH[l.m-1]+'月'+LDAY[l.d-1];}
+// 清代寫法：每個時辰分「初、正」兩半，各四刻，一刻 15 分
+function keText(h,mi){return ZHI[getSC(h)]+(h%2===1?'初':'正')+KE[Math.floor(mi/15)];}
+// 某年第 k 個「節」的交節時刻（k=0 小寒 … 11 大雪），表內是台灣時間
+function jieTime(y,k){var m=JIE[y][k].match(/^(\d+)-(\d+) (\d+):(\d+)$/);return Date.UTC(y,m[1]-1,+m[2],m[3]-8,+m[4]);}
+// 干支曆（到日）：年以立春、月以十二節為界，日 23 點換
+function ganzhiText(t){
+  var y=t.getFullYear(),now=t.getTime();
+  if(!HAS_CAL||!JIE[y])return '—';
+  var k=11;while(k>=0&&now<jieTime(y,k))k--;
+  var gy=now>=jieTime(y,1)?y:y-1;
+  var mz=k<0?0:(k+1)%12;
+  var mg=(((gy-4)%10)*2+2+(mz+10)%12)%10;
+  var n=dayNo(y,t.getMonth()+1,t.getDate())+(t.getHours()===23?1:0);
+  var di=((n-dayNo(2000,1,1)+54)%60+60)%60; // 2000/1/1 是戊午日
+  return yearGZ(gy)+'年 '+GAN[mg]+ZHI[mz]+'月 '+GAN[di%10]+ZHI[di%12]+'日';
+}
+
+function gzTimeText(t){
+  var h=t.getHours(),sz=getSC(h);
+  var n=dayNo(t.getFullYear(),t.getMonth()+1,t.getDate())+(h===23?1:0);
+  var di=((n-dayNo(2000,1,1)+54)%60+60)%60;
+  return GAN[(di%5*2+sz)%10]+ZHI[sz]+'時 '+keText(h,t.getMinutes()).slice(1);
+}
+
+// ===== 時間起卦 =====
+function calcTime(y,mo,d,h,mi,question,methodLabel){
+  if(!HAS_CAL){alert('曆法對照表載入失敗，請重新整理頁面');return false;}
+  if(!inRange(y,mo,d)){alert('日期超出範圍（國曆 1901/2/19～2100/12/31）');return false;}
+  var l=lunarAt(y,mo,d,h);
+  var yz=(l.y-4)%12,yn=yz+1,sz=getSC(h),sc=scN(h);
+  var s1=yn+l.m+l.d,s2=s1+sc;
+  var uN=(s1%8)||8,lN=(s2%8)||8,dong=(s2%6)||6;
   var ug=n2g(uN),lg=n2g(lN);
   var y6=lg.lines.concat(ug.lines),b6=[false,false,false,false,false,false];b6[dong-1]=true;
-  var s1=y+mo+d,s2=s1+sc;
-  var calc='<div class="calc-row">上卦：'+s1+' ÷ 8 餘 <b>'+(s1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b>　下卦：'+s2+' ÷ 8 餘 <b>'+(s2%8)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+s2+' ÷ 6 餘 <b>'+(s2%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
-  var dtStr=y+'/'+mo+'/'+d+' '+pad(dt.getHours())+':'+pad(dt.getMinutes());
-  renderResult(y6,b6,'time-result',methodLabel||'時間起卦',question,detailLabel||dtStr);
-  document.getElementById('time-result').innerHTML=calc+document.getElementById('time-result').innerHTML;
+  var calc='<div class="calc-row" style="margin-bottom:1rem">農曆：<b>'+lunarText(l)+' '+SC[sz]+'</b>'+(h===23?'（23 點後算隔天）':'')+'<br>'+
+    '上卦：年('+ZHI[yz]+')'+yn+' ＋ 月'+l.m+(l.leap?'(閏)':'')+' ＋ 日'+l.d+' ＝ '+s1+' ÷ 8 餘 <b>'+(s1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b><br>'+
+    '下卦：'+s1+' ＋ 時('+ZHI[sz]+')'+sc+' ＝ '+s2+' ÷ 8 餘 <b>'+(s2%8)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+s2+' ÷ 6 餘 <b>'+(s2%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
+  var dtStr=y+'/'+mo+'/'+d+' '+pad(h)+':'+pad(mi);
+  renderResult(y6,b6,'time-result',methodLabel,question,dtStr);
+  document.getElementById('time-result').innerHTML+=calc;
+  return true;
 }
-function calcTimeNow(){var n=new Date();calcFromDate(n,document.getElementById('q-time-now').value,'現在時間起卦（國曆計算）');lastResults['time-result'].qid='q-time-now';}
-function calcTimeCustom(){var val=document.getElementById('custom-time').value;if(!val){alert('請先選擇指定時間');return;}calcFromDate(new Date(val),document.getElementById('q-time-custom').value,'指定時間起卦（國曆計算）');lastResults['time-result'].qid='q-time-custom';}
+function calcTimeNow(){
+  var n=new Date();
+  if(calcTime(n.getFullYear(),n.getMonth()+1,n.getDate(),n.getHours(),n.getMinutes(),document.getElementById('q-time-now').value,'現在時間起卦'))lastResults['time-result'].qid='q-time-now';
+}
+var calMode='lunar';
+function setCal(mode){
+  calMode=mode;
+  document.getElementById('cal-lunar').classList.toggle('on',mode==='lunar');
+  document.getElementById('cal-solar').classList.toggle('on',mode==='solar');
+  document.getElementById('input-lunar').style.display=mode==='lunar'?'':'none';
+  document.getElementById('input-solar').style.display=mode==='solar'?'':'none';
+}
+// 依年份列出月份（只有有閏月的年份才會出現閏月），盡量保留原本選的月、日
+function fillLunarMonths(){
+  var info=lunarYear(+document.getElementById('lunar-year').value);if(!info)return;
+  var sel=document.getElementById('lunar-month');
+  var old=sel.options[sel.selectedIndex];
+  var want=old?old.getAttribute('data-key'):'';
+  sel.innerHTML=info.months.map(function(mm,i){return '<option value="'+i+'" data-key="'+(mm.leap?'L':'')+mm.m+'">'+(mm.leap?'閏':'')+LMONTH[mm.m-1]+'月</option>';}).join('');
+  var pick=sel.querySelector('[data-key="'+want+'"]')||sel.querySelector('[data-key="'+want.replace('L','')+'"]');
+  if(pick)pick.selected=true;
+  fillLunarDays();
+}
+function fillLunarDays(){
+  var info=lunarYear(+document.getElementById('lunar-year').value);if(!info)return;
+  var mm=info.months[+document.getElementById('lunar-month').value];if(!mm)return;
+  var sel=document.getElementById('lunar-day'),want=+sel.value||1;
+  sel.innerHTML=LDAY.slice(0,mm.days).map(function(t,i){return '<option value="'+(i+1)+'">'+t+'</option>';}).join('');
+  sel.value=Math.min(want,mm.days);
+}
+function fillSolarDays(){
+  var y=+document.getElementById('solar-year').value;if(!(y>=1901&&y<=2100))return;
+  var n=new Date(Date.UTC(y,+document.getElementById('solar-month').value,0)).getUTCDate();
+  var sel=document.getElementById('solar-day'),want=+sel.value||1,h='';
+  for(var i=1;i<=n;i++)h+='<option value="'+i+'">'+i+'日</option>';
+  sel.innerHTML=h;
+  sel.value=Math.min(want,n);
+}
+function calcTimeCustom(){
+  var y,mo,d;
+  if(calMode==='solar'){
+    y=+document.getElementById('solar-year').value;mo=+document.getElementById('solar-month').value;d=+document.getElementById('solar-day').value;
+    if(!(y>=1901&&y<=2100)){alert('請先填好國曆年（1901～2100）、月、日');return;}
+  }else{
+    var s=lunarToSolar(+document.getElementById('lunar-year').value,+document.getElementById('lunar-month').value,+document.getElementById('lunar-day').value);
+    if(!s){alert('請先填好農曆年（1901～2100）、月、日');return;}
+    y=s.y;mo=s.m;d=s.d;
+  }
+  var h=+document.getElementById('t-hour').value,mi=+document.getElementById('t-min').value;
+  if(calcTime(y,mo,d,h,mi,document.getElementById('q-time-custom').value,'指定時間起卦'))lastResults['time-result'].qid='q-time-custom';
+}
+// 每行固定三格，上下才對得齊
+function setRow(id,a){document.getElementById(id).innerHTML=a.map(function(t){return '<span class="v">'+t+'</span>';}).join('');}
 function updateClock(){
-  var el=document.getElementById('time-display');if(!el)return;
-  var n=new Date();el.textContent=n.getFullYear()+'年'+(n.getMonth()+1)+'月'+n.getDate()+'日 '+pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
-  var det=document.getElementById('time-detail');if(det)det.textContent='時辰：'+SC[getSC(n.getHours())]+'（序'+scN(n.getHours())+'）';
+  if(!document.getElementById('time-display'))return;
+  var n=new Date(),y=n.getFullYear(),mo=n.getMonth()+1,d=n.getDate(),h=n.getHours();
+  setRow('time-display',[y+'年',mo+'月'+d+'日',pad(h)+':'+pad(n.getMinutes())+':'+pad(n.getSeconds())]);
+  var l=HAS_CAL?lunarAt(y,mo,d,h):null;
+  setRow('time-lunar',l?[yearGZ(l.y)+'年',(l.leap?'閏':'')+LMONTH[l.m-1]+'月'+LDAY[l.d-1],keText(h,n.getMinutes())]:['—','','']);
+  var g=ganzhiText(n).split(' ');
+  setRow('time-gz',g.length===3?[g[0],g[1]+' '+g[2],gzTimeText(n)]:['—']);
 }
 var mYaos=[1,1,0,0,0,1],mBian=[false,false,false,false,false,false];
 // 只取一個動爻：勾新的就取消舊的
@@ -397,8 +559,25 @@ function switchTab(id){
   document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
   document.getElementById('panel-'+id).classList.add('active');
 }
-var now=new Date();
-document.getElementById('custom-time').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
+// 指定時間的預設值：現在
+function fillCustomNow(){
+  var n=new Date(),y=n.getFullYear(),mo=n.getMonth()+1,d=n.getDate();
+  document.getElementById('t-hour').value=pad(n.getHours());
+  document.getElementById('t-min').value=pad(n.getMinutes());
+  document.getElementById('solar-year').value=y;
+  document.getElementById('solar-month').value=mo;fillSolarDays();
+  document.getElementById('solar-day').value=d;
+  var l=HAS_CAL?solarToLunar(y,mo,d):null;if(!l)return;
+  document.getElementById('lunar-year').value=l.y;fillLunarMonths();
+  document.getElementById('lunar-month').value=l.idx;fillLunarDays();
+  document.getElementById('lunar-day').value=l.d;
+}
+[['t-hour',24],['t-min',60]].forEach(function(a){
+  var h='';for(var i=0;i<a[1];i++)h+='<option value="'+pad(i)+'">'+pad(i)+'</option>';
+  document.getElementById(a[0]).innerHTML=h;
+});
+document.getElementById('solar-month').innerHTML=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){return '<option value="'+m+'">'+m+'月</option>';}).join('');
+fillCustomNow();
 initManual();setInterval(updateClock,1000);updateClock();
 
 function downloadImg(containerId){
