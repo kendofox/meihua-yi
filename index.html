@@ -212,23 +212,40 @@ function setBadge(id,cls,txt){var el=document.getElementById(id);if(!el)return;e
 function setBtn(id,dis){var el=document.getElementById(id);if(el)el.disabled=dis;}
 var lastResults={};
 function pad(v){return String(v).padStart(2,'0');}
-function doSave(key){
+function doSave(key,pw){
   var rKey=(key==='time-now'||key==='time-custom')?'time-result':(key+'-result');
   var result=lastResults[rKey];
   if(!result){alert('請先起卦');return;}
   var btnId='save-btn-'+key,badgeId='save-badge-'+key;
   setBtn(btnId,true);setBadge(badgeId,'s-ing','送出中...');
+  // 問事以按下儲存當下欄位裡的字為準
+  var qEl=document.getElementById(result.qid);
   var payload={
-    timestamp:result.timestamp,method:result.method,question:result.question,
+    pw:pw,
+    timestamp:result.timestamp,method:result.method,question:qEl?qEl.value:result.question,
     detail:result.detail||'',
     benName:result.benName,huName:result.huName,bianName:result.bianName,
     ti_name:result.ti.name,ti_wx:result.ti.wx,yong_name:result.yong.name,yong_wx:result.yong.wx,
     huL_name:result.huL.name,huL_wx:result.huL.wx,huU_name:result.huU.name,huU_wx:result.huU.wx,
     bL_name:result.bL.name,bL_wx:result.bL.wx,yao6:result.yao6,bian6:result.bian6
   };
-  fetch(WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
-    .then(function(){setBadge(badgeId,'s-ok','已送出，請確認試算表 ✓');setBtn(btnId,false);})
-    .catch(function(){setBadge(badgeId,'s-err','失敗，請重試');setBtn(btnId,false);});
+  fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)})
+    .then(function(r){return r.json();})
+    .then(function(res){
+      setBtn(btnId,false);
+      if(res.status==='denied'){
+        setBadge(badgeId,'s-err','密碼錯誤');
+        openSaveModal(key);
+        document.getElementById('pw-err').textContent='密碼錯誤，再試試看 🦊';
+      }else if(res.status!=='ok'){
+        setBadge(badgeId,'s-err','失敗：'+(res.message||'請重試'));
+      }else if(res.img===false){
+        setBadge(badgeId,'s-ing','文字已存，卦圖失敗');
+      }else{
+        setBadge(badgeId,'s-ok','已存好 ✓');
+      }
+    })
+    .catch(function(){setBadge(badgeId,'s-err','無法確認是否存好，請看試算表');setBtn(btnId,false);});
 }
 function renderResult(yao6,bian6,container,method,question,detail){
   var gLL=l2g([yao6[0],yao6[1],yao6[2]]),gU=l2g([yao6[3],yao6[4],yao6[5]]);
@@ -291,14 +308,16 @@ function calcFromDate(dt,question,methodLabel,detailLabel){
   renderResult(y6,b6,'time-result',methodLabel||'時間起卦',question,detailLabel||dtStr);
   document.getElementById('time-result').innerHTML=calc+document.getElementById('time-result').innerHTML;
 }
-function calcTimeNow(){var n=new Date();calcFromDate(n,document.getElementById('q-time-now').value,'現在時間起卦（國曆計算）');}
-function calcTimeCustom(){var val=document.getElementById('custom-time').value;if(!val){alert('請先選擇指定時間');return;}calcFromDate(new Date(val),document.getElementById('q-time-custom').value,'指定時間起卦（國曆計算）');}
+function calcTimeNow(){var n=new Date();calcFromDate(n,document.getElementById('q-time-now').value,'現在時間起卦（國曆計算）');lastResults['time-result'].qid='q-time-now';}
+function calcTimeCustom(){var val=document.getElementById('custom-time').value;if(!val){alert('請先選擇指定時間');return;}calcFromDate(new Date(val),document.getElementById('q-time-custom').value,'指定時間起卦（國曆計算）');lastResults['time-result'].qid='q-time-custom';}
 function updateClock(){
   var el=document.getElementById('time-display');if(!el)return;
   var n=new Date();el.textContent=n.getFullYear()+'年'+(n.getMonth()+1)+'月'+n.getDate()+'日 '+pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
   var det=document.getElementById('time-detail');if(det)det.textContent='時辰：'+SC[getSC(n.getHours())]+'（序'+scN(n.getHours())+'）';
 }
 var mYaos=[1,1,0,0,0,1],mBian=[false,false,false,false,false,false];
+// 只取一個動爻：勾新的就取消舊的
+function toggleBian(idx){var on=!mBian[idx];mBian=[false,false,false,false,false,false];mBian[idx]=on;initManual();}
 function initManual(){
   var g=document.getElementById('manual-yaos');
   g.innerHTML='';
@@ -315,7 +334,7 @@ function initManual(){
     cb.type='checkbox';
     cb.checked=bv;
     cb.style.cssText='width:14px;height:14px;cursor:pointer;accent-color:#d4a84b;';
-    cb.onchange=function(){mBian[idx]=this.checked;initManual();};
+    cb.onchange=function(){toggleBian(idx);};
     cbWrap.appendChild(cb);
     
 
@@ -327,10 +346,10 @@ function initManual(){
     btn.innerHTML='<span>'+names[idx]+'</span>'+lh+'<span>'+(y?'陽':'陰')+'</span>';
     btn.style.width='100%';
     btn.onclick=function(){mYaos[idx]=1-mYaos[idx];initManual();};
-    btn.oncontextmenu=function(e){e.preventDefault();mBian[idx]=!mBian[idx];initManual();};
+    btn.oncontextmenu=function(e){e.preventDefault();toggleBian(idx);};
     var t;
     btn.addEventListener('touchstart',function(){
-      t=setTimeout(function(){mBian[idx]=!mBian[idx];initManual();},500);
+      t=setTimeout(function(){toggleBian(idx);},500);
     },{passive:true});
     btn.addEventListener('touchend',function(){clearTimeout(t);},{passive:true});
     btn.addEventListener('touchmove',function(){clearTimeout(t);},{passive:true});
@@ -340,7 +359,7 @@ function initManual(){
     g.appendChild(wrap);
   })(i);}
 }
-function calcManual(){renderResult(mYaos.slice(),mBian.slice(),'manual-result','手動排爻',document.getElementById('q-manual').value);}
+function calcManual(){renderResult(mYaos.slice(),mBian.slice(),'manual-result','手動排爻',document.getElementById('q-manual').value);lastResults['manual-result'].qid='q-manual';}
 function resetManual(){mYaos=[1,1,1,1,1,1];mBian=[false,false,false,false,false,false];initManual();document.getElementById('manual-result').innerHTML='';document.getElementById('q-manual').value='';setBtn('save-btn-manual',true);setBadge('save-badge-manual','','');}
 function clearNum(){['n1','n2','n3'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('num-calc-preview').innerHTML='';document.getElementById('q-number').value='';}
 function calcNumber(){
@@ -350,6 +369,7 @@ function calcNumber(){
   var ug=n2g(upper),lg=n2g(lower),y6=lg.lines.concat(ug.lines),b6=[false,false,false,false,false,false];b6[dong-1]=true;
   document.getElementById('num-calc-preview').innerHTML='<div class="calc-row" style="margin-bottom:10px">上卦：'+n1+' ÷ 8 餘 <b>'+(n1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b>　下卦：'+(n2?n2+' ÷ 8 餘 <b>'+(n2%8)+'</b>':'同上 <b>'+lower)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+(n3?n3:n1+(n2?'+'+n2:''))+' ÷ 6 餘 <b>'+(n3?n3%6:(n1+(n2||0))%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
   renderResult(y6,b6,'number-result','數字起卦',document.getElementById('q-number').value,n1+(n2?','+n2:'')+(n3?','+n3:''));
+  lastResults['number-result'].qid='q-number';
 }
 function switchTab(id){
   var ids=['manual','number','time'];
@@ -419,45 +439,10 @@ function closeModal(){
 
 function submitPw(){
   var pw = document.getElementById('pw-input').value;
-  if(pw === '700315'){
-    var keyToSave = _pendingSaveKey;
-    closeModal();
-    doSave(keyToSave);
-  } else {
-    document.getElementById('pw-err').textContent = '密碼錯誤，再試試看 🦊';
-    document.getElementById('pw-input').value='';
-    document.getElementById('pw-input').focus();
-  }
-}
-
-var _pendingSaveKey = null;
-
-function openSaveModal(key){
-  var rKey=(key==='time-now'||key==='time-custom')?'time-result':(key+'-result');
-  if(!lastResults[rKey]){alert('請先起卦');return;}
-  _pendingSaveKey = key;
-  document.getElementById('pw-input').value='';
-  document.getElementById('pw-err').textContent='';
-  document.getElementById('pw-modal').classList.add('show');
-  setTimeout(function(){document.getElementById('pw-input').focus();},100);
-}
-
-function closeModal(){
-  document.getElementById('pw-modal').classList.remove('show');
-  _pendingSaveKey = null;
-}
-
-function submitPw(){
-  var pw = document.getElementById('pw-input').value;
-  if(pw === '700315'){
-    var keyToSave = _pendingSaveKey;
-    closeModal();
-    doSave(keyToSave);
-  } else {
-    document.getElementById('pw-err').textContent = '密碼錯誤，再試試看 🦊';
-    document.getElementById('pw-input').value='';
-    document.getElementById('pw-input').focus();
-  }
+  if(!pw){document.getElementById('pw-err').textContent = '請輸入密碼';return;}
+  var keyToSave = _pendingSaveKey;
+  closeModal();
+  doSave(keyToSave,pw);
 }
 
 document.addEventListener('DOMContentLoaded',function(){
@@ -471,7 +456,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="modal-box">
     <h3>🦊 這是狐狸專用的</h3>
     <p>按了也沒用，除非你知道密碼。</p>
-    <input class="modal-input" type="password" id="pw-input" placeholder="通關密碼" maxlength="10">
+    <input class="modal-input" type="password" id="pw-input" placeholder="通關密碼" maxlength="64">
     <div class="modal-err" id="pw-err"></div>
     <div class="modal-btns">
       <button class="btn" style="flex:1" onclick="closeModal()">取消</button>
