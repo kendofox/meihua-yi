@@ -111,12 +111,12 @@ input::placeholder{color:#555}
     <div class="sec">
       <div class="sec-title">輸入 1–3 組數字起卦</div>
       <div class="num-grid">
-        <div><div class="field-label">上卦數</div><input type="number" id="n1" placeholder="如 15" min="1"></div>
-        <div><div class="field-label">下卦數</div><input type="number" id="n2" placeholder="如 8" min="1"></div>
+        <div><div class="field-label">下卦數字</div><input type="number" id="n2" placeholder="如 8" min="1"></div>
+        <div><div class="field-label">上卦數字</div><input type="number" id="n1" placeholder="如 15" min="1"></div>
       </div>
       <div class="num-grid" style="margin-bottom:10px">
-        <div><div class="field-label">動爻數</div><input type="number" id="n3" placeholder="如 3" min="1"></div>
-        <div><div class="field-label">問事</div><input type="text" id="q-number" placeholder="輸入問事概要（可留空）"></div>
+        <div><div class="field-label">動爻數字</div><input type="number" id="n3" placeholder="如 3" min="1"></div>
+        <div><div class="field-label">問事內容</div><input type="text" id="q-number" placeholder="輸入問事概要（可留空）"></div>
       </div>
       <div class="hint" style="margin-bottom:10px">先天八卦數：乾1 兌2 離3 震4 巽5 坎6 艮7 坤8 ｜ 各數÷8取餘（餘0=8），動爻÷6取餘（餘0=6）</div>
       <div id="num-calc-preview"></div>
@@ -372,11 +372,11 @@ function resetManual(){mYaos=[1,1,1,1,1,1];mBian=[false,false,false,false,false,
 function clearNum(){['n1','n2','n3'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('num-calc-preview').innerHTML='';document.getElementById('q-number').value='';}
 function calcNumber(){
   var n1=parseInt(document.getElementById('n1').value)||0,n2=parseInt(document.getElementById('n2').value)||0,n3=parseInt(document.getElementById('n3').value)||0;
-  if(!n1){alert('請至少輸入上卦數');return;}
+  if(!n1){alert('請至少輸入上卦數字');return;}
   var upper=((n1-1)%8)+1,lower=n2?(((n2-1)%8)+1):((n1%8)||8),dong=n3?(((n3-1)%6)+1):(((n1+(n2||0))%6)||6);
   var ug=n2g(upper),lg=n2g(lower),y6=lg.lines.concat(ug.lines),b6=[false,false,false,false,false,false];b6[dong-1]=true;
   document.getElementById('num-calc-preview').innerHTML='<div class="calc-row" style="margin-bottom:10px">上卦：'+n1+' ÷ 8 餘 <b>'+(n1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b>　下卦：'+(n2?n2+' ÷ 8 餘 <b>'+(n2%8)+'</b>':'同上 <b>'+lower)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+(n3?n3:n1+(n2?'+'+n2:''))+' ÷ 6 餘 <b>'+(n3?n3%6:(n1+(n2||0))%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
-  renderResult(y6,b6,'number-result','數字起卦',document.getElementById('q-number').value,n1+(n2?','+n2:'')+(n3?','+n3:''));
+  renderResult(y6,b6,'number-result','數字起卦',document.getElementById('q-number').value,(n2?n2+',':'')+n1+(n3?','+n3:''));
   lastResults['number-result'].qid='q-number';
 }
 function switchTab(id){
