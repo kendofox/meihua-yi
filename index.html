@@ -218,10 +218,6 @@ function pad(v){return String(v).padStart(2,'0');}
 // 點「狐狸屋謹製」3 次，儲存按鈕才出現
 var sigCount=0;
 function sigTap(){if(++sigCount>=3)document.body.classList.add('show-save');}
-function lockMsg(until){
-  var d=new Date(Math.ceil(until/60000)*60000),p=function(n){return (n<10?'0':'')+n;};
-  return '已鎖住，'+(d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())+' 後才能再試';
-}
 function doSave(key,pw){
   var rKey=(key==='time-now'||key==='time-custom')?'time-result':(key+'-result');
   var result=lastResults[rKey];
@@ -244,7 +240,7 @@ function doSave(key,pw){
     .then(function(res){
       setBtn(btnId,false);
       if(res.status==='locked'){
-        setBadge(badgeId,'s-err',lockMsg(res.until));
+        setBadge(badgeId,'s-err','已鎖住');
       }else if(res.status==='denied'){
         setBadge(badgeId,'s-err','密碼錯誤');
         openSaveModal(key);
