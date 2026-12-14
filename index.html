@@ -25,6 +25,7 @@ body.show-save [id^="save-btn-"]{display:inline-block}
 .btn:hover{background:#383838;border-color:#555}
 .btn.pri{background:#d4a84b;color:#1a1a1a;border-color:#d4a84b;font-weight:500}
 .btn.pri:hover{background:#e0b85a}
+.btn.on,.btn.on:hover{background:#3a2800;color:#d4a84b;border-color:#7a5500}
 .btn.green{background:#16a34a;color:#fff;border-color:#16a34a;font-size:13px;padding:7px 14px}
 .btn.green:hover{background:#15803d}
 .btn.green:disabled{background:#1a3a2a;color:#4a7a5a;border-color:#1a3a2a;cursor:default}
@@ -109,7 +110,11 @@ input::placeholder{color:#555}
 
   <div class="panel" id="panel-number">
     <div class="sec">
-      <div class="sec-title">輸入 1–3 組數字起卦</div>
+      <div class="sec-title">輸入 2–3 組數字起卦</div>
+      <div class="flex-row" style="margin-bottom:12px">
+        <button class="btn on" id="order-low" onclick="setOrder('low')">下卦先行</button>
+        <button class="btn" id="order-up" onclick="setOrder('up')">上卦先行</button>
+      </div>
       <div class="num-grid">
         <div><div class="field-label">下卦數字</div><input type="number" id="n2" placeholder="如 8" min="1"></div>
         <div><div class="field-label">上卦數字</div><input type="number" id="n1" placeholder="如 15" min="1"></div>
@@ -370,13 +375,20 @@ function initManual(){
 function calcManual(){renderResult(mYaos.slice(),mBian.slice(),'manual-result','手動排爻',document.getElementById('q-manual').value);lastResults['manual-result'].qid='q-manual';}
 function resetManual(){mYaos=[1,1,1,1,1,1];mBian=[false,false,false,false,false,false];initManual();document.getElementById('manual-result').innerHTML='';document.getElementById('q-manual').value='';setBtn('save-btn-manual',true);setBadge('save-badge-manual','','');}
 function clearNum(){['n1','n2','n3'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('num-calc-preview').innerHTML='';document.getElementById('q-number').value='';}
+// 切換哪一格排在前面（只換位置，填好的數字跟著欄位走）
+function setOrder(first){
+  var low=document.getElementById('n2').parentNode,up=document.getElementById('n1').parentNode,grid=low.parentNode;
+  if(first==='low')grid.insertBefore(low,up);else grid.insertBefore(up,low);
+  document.getElementById('order-low').classList.toggle('on',first==='low');
+  document.getElementById('order-up').classList.toggle('on',first==='up');
+}
 function calcNumber(){
   var n1=parseInt(document.getElementById('n1').value)||0,n2=parseInt(document.getElementById('n2').value)||0,n3=parseInt(document.getElementById('n3').value)||0;
-  if(!n1){alert('請至少輸入上卦數字');return;}
+  if(!n1||!n2){alert('下卦數字和上卦數字都要填');return;}
   var upper=((n1-1)%8)+1,lower=n2?(((n2-1)%8)+1):((n1%8)||8),dong=n3?(((n3-1)%6)+1):(((n1+(n2||0))%6)||6);
   var ug=n2g(upper),lg=n2g(lower),y6=lg.lines.concat(ug.lines),b6=[false,false,false,false,false,false];b6[dong-1]=true;
   document.getElementById('num-calc-preview').innerHTML='<div class="calc-row" style="margin-bottom:10px">上卦：'+n1+' ÷ 8 餘 <b>'+(n1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b>　下卦：'+(n2?n2+' ÷ 8 餘 <b>'+(n2%8)+'</b>':'同上 <b>'+lower)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+(n3?n3:n1+(n2?'+'+n2:''))+' ÷ 6 餘 <b>'+(n3?n3%6:(n1+(n2||0))%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
-  renderResult(y6,b6,'number-result','數字起卦',document.getElementById('q-number').value,(n2?n2+',':'')+n1+(n3?','+n3:''));
+  renderResult(y6,b6,'number-result','數字起卦',document.getElementById('q-number').value,n2+'／'+n1+'／'+(n3||n1+n2));
   lastResults['number-result'].qid='q-number';
 }
 function switchTab(id){
