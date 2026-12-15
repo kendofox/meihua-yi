@@ -81,7 +81,16 @@ input::placeholder{color:#555}
 #panel-manual.ly #save-btn-manual,#panel-manual.ly #save-badge-manual,#panel-manual.ly #dl-btn-manual{display:none!important}
 #panel-manual:not(.ly) #save-btn-ly,#panel-manual:not(.ly) #save-badge-ly{display:none!important}
 #ly-result .sec{padding:.75rem .6rem}
-.ly{max-width:420px;margin:0 auto}
+#ly-result .ly{max-width:480px;margin:0 auto}
+@media(min-width:760px){
+#ly-result .sec{padding:1rem 1.25rem}
+#ly-result .ly{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+#ly-result .ly-L{padding-right:20px}
+#ly-result .ly-R{padding-left:20px;border-left:1px solid #333}
+#ly-result .ly-R .ly-head{margin-top:0}
+#ly-result .ly-r{grid-template-columns:18px minmax(64px,88px) minmax(28px,76px) 18px 28px minmax(28px,76px) minmax(64px,88px);column-gap:8px;font-size:13px}
+#ly-result .ly-r.one{grid-template-columns:18px minmax(70px,110px) minmax(50px,110px) 18px}
+}
 .ly-t{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));gap:5px 2px;font-size:12px;text-align:center;align-items:start}
 .ly-k{color:#888;text-align:left}
 .ly-f{grid-column:2/6}
@@ -655,19 +664,20 @@ function lyCast(t){
     ss.map(function(a){return '<span>'+a[0]+' '+a[1]+'</span>';}).join('')+'</div></div>';
   var q=document.getElementById('q-manual').value;
   document.getElementById('ly-result').innerHTML='<div class="sec">'+(q?'<div style="font-size:13px;color:#888;margin-bottom:8px">問事：'+esc(q)+'</div>':'')+
-    '<div class="sec-title">六爻排盤</div><div class="ly">'+table+sst+head+rows+'</div></div>';
+    '<div class="sec-title">六爻排盤</div><div class="ly"><div class="ly-L">'+table+sst+'</div><div class="ly-R">'+head+rows+'</div></div></div>';
   // 存檔用：試算表「時間」欄（農曆＋國曆）、動爻、卦圖要畫的內容
   var hh=t.getHours(),shiL=hh===23?'晚子時':(hh===0?'早子時':SC[getSC(hh)]);
   var mvN=[];for(var k=0;k<6;k++)if(mv[k])mvN.push(['初','二','三','四','五','上'][k]);
   lastResults['ly-result']={qid:'q-manual',question:q,method:'六爻',
-    timestamp:lunarText(l).replace(' ','')+' '+shiL+'\n（'+t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate()+' '+pad(hh)+':'+pad(t.getMinutes())+'）',
+    timestamp:(function(n){return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())+' '+pad(n.getHours())+':'+pad(n.getMinutes());})(new Date()),
+    detail:lunarText(l).replace(' ','')+' '+shiL+'\n（'+t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate()+' '+pad(hh)+':'+pad(t.getMinutes())+'）',
     benName:name(yao)+'（'+gt(ben)+'）',bianName:moving?name(bian)+'（'+gt(vg)+'）':'',moveText:mvN.length?mvN.join('、')+'爻':'無',
     moving:moving,date:date,gz:gz,kong:gz.map(xunKong),chong:cb,chongBian:cv,
     benTitle:name(yao)+'（'+gt(ben)+'）',bianTitle:moving?name(bian)+'（'+gt(vg)+'）':'',rows:pr,ss:ss};
   setBtn('save-btn-ly',false);setBadge('save-badge-ly','','');
 }
 function lyPayload(r,pw,q){
-  return {kind:'ly',pw:pw,timestamp:r.timestamp,method:r.method,question:q,benName:r.benName,bianName:r.bianName,moveText:r.moveText,
+  return {kind:'ly',pw:pw,timestamp:r.timestamp,detail:r.detail,method:r.method,question:q,benName:r.benName,bianName:r.bianName,moveText:r.moveText,
     moving:r.moving,date:r.date,gz:r.gz,kong:r.kong,chong:r.chong,chongBian:r.chongBian,benTitle:r.benTitle,bianTitle:r.bianTitle,rows:r.rows,ss:r.ss};
 }
 
