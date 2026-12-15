@@ -108,8 +108,8 @@ input::placeholder{color:#555}
 .ly-g{color:#777}
 .ly-h{color:#5ec8b5}
 #ly-result .ly-R{container-type:inline-size}
-.lx{display:grid;grid-template-columns:minmax(16px,22fr) minmax(40px,54fr) minmax(0,100fr) minmax(0,66fr) minmax(0,34fr) minmax(0,66fr) minmax(0,100fr);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-size:13px;font-size:clamp(12px,3.85cqw,17px)}
-.lx.one{grid-template-columns:minmax(16px,22fr) minmax(40px,54fr) minmax(0,100fr) minmax(0,66fr) minmax(0,34fr);width:62.5%;margin:0 auto}
+.lx{display:grid;grid-template-columns:minmax(20px,28fr) minmax(40px,54fr) minmax(0,100fr) minmax(0,66fr) minmax(0,34fr) minmax(0,66fr) minmax(0,100fr);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-size:13px;font-size:clamp(12px,3.85cqw,17px)}
+.lx.one{grid-template-columns:minmax(20px,28fr) minmax(40px,54fr) minmax(0,100fr) minmax(0,66fr) minmax(0,34fr);width:63%;margin:0 auto}
 .lr,.lh0,.lf0{display:contents}
 .lc{display:flex;align-items:center;justify-content:center;padding:.75em 2px;border-top:1px solid #333;min-width:0;line-height:1.2}
 .lx-f,.lx-b,.lx-y,.lx-s,.lx-v,.lx-t,.lc.lv{border-left:1px solid #4a4a4a}
@@ -666,7 +666,7 @@ function lyCast(t){
     var six=LS[(first+i)%6],yy=ben.shi===i+1?'世':ying===i+1?'應':'';
     pr.push({g:six,b:pt(bz[i]),by:yao[i],bm:mv[i]?1:0,sy:yy,c:moving?pt(vz[i]):'',cy:bian[i],sub:sub.join('　'),fu:fu,sh:sh?1:0});
     var m=mv[i]?' lx-mv':'',dm=moving&&pt(vz[i])===pt(bz[i])?' lx-dm':'';
-    rowsH+='<div class="lr"><div class="lc lx-g'+m+'" style="box-shadow:inset 3px 0 0 '+QCOL[liuqin(gw,bz[i].z)]+'">'+six+'</div>'+
+    rowsH+='<div class="lr"><div class="lc lx-g'+m+'" style="box-shadow:-3px 0 0 '+QCOL[liuqin(gw,bz[i].z)]+'">'+six+'</div>'+
       '<div class="lc lx-f'+m+'"><span>'+(fu?'<span style="color:'+QCOL[fq]+'">'+fu+'</span>':'')+'</span></div>'+
       '<div class="lc lx-b'+m+'"><span>'+cell(bz[i])+'</span></div>'+
       '<div class="lc lx-y'+m+'">'+lyBar(yao[i],mv[i])+'</div>'+
