@@ -78,6 +78,30 @@ input::placeholder{color:#555}
 .s-err{background:#3a1a1a;color:#f87171}
 .s-ing{background:#3a3000;color:#d4a84b}
 
+#panel-manual.ly #save-btn-manual,#panel-manual.ly #save-badge-manual,#panel-manual.ly #dl-btn-manual{display:none!important}
+#panel-manual:not(.ly) #save-btn-ly,#panel-manual:not(.ly) #save-badge-ly{display:none!important}
+#ly-result .sec{padding:.75rem .6rem}
+.ly{max-width:420px;margin:0 auto}
+.ly-t{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));gap:5px 2px;font-size:12px;text-align:center;align-items:start}
+.ly-k{color:#888;text-align:left}
+.ly-f{grid-column:2/6}
+.ly-ss{border-top:1px solid #333;border-bottom:1px solid #333;padding:6px 0;margin-top:8px}
+.ly-ssg{grid-column:2/6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px}
+.ly-ss.closed .ly-ssg span:nth-child(n+5){display:none}
+.ly-link{background:none;border:none;color:#d4a84b;font-size:12px;cursor:pointer;padding:0;display:block;margin-top:2px}
+.ly-r{display:grid;grid-template-columns:14px minmax(58px,70px) minmax(24px,56px) 14px 24px minmax(24px,56px) minmax(58px,70px);column-gap:4px;justify-content:center;align-items:center;min-height:30px;padding:2px 0;border-top:1px solid #333;font-size:12px;white-space:nowrap}
+.ly-r.one{grid-template-columns:14px minmax(58px,84px) minmax(40px,90px) 14px}
+.ly-head{border-top:0;font-size:13px;font-weight:500;margin-top:6px;text-align:center}
+.ly-sub{grid-column:2/4;font-size:11px;color:#f87171;line-height:1.4}
+.ly-y{height:6px;background:#e8e8e8;border-radius:1px}
+.ly-n{height:6px;display:flex;justify-content:space-between}
+.ly-n i{width:42%;background:#e8e8e8;border-radius:1px}
+.ly-y.ly-m,.ly-n.ly-m i{background:#d4a84b}
+.ly-o{color:#d4a84b}
+.ly-g{color:#777}
+.ly-h{color:#5ec8b5}
+.ly-foot{color:#6fbf73;text-align:center}
+
 .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:999;align-items:center;justify-content:center;}
 .modal-overlay.show{display:flex;}
 .modal-box{background:#242424;border:1px solid #444;border-radius:16px;padding:2rem;width:320px;max-width:90vw;}
@@ -104,7 +128,11 @@ input::placeholder{color:#555}
 
   <div class="panel active" id="panel-manual">
     <div class="sec">
-      <div class="sec-title">點選六爻（初爻→上爻）— 點擊切換陰陽，勾選框框標記動爻（橘色）</div>
+      <div class="flex-row" style="margin-bottom:10px">
+        <button class="btn on" id="mode-mh" onclick="setManualMode('mh')">梅花</button>
+        <button class="btn owner-only" id="mode-ly" onclick="setManualMode('ly')">六爻</button>
+      </div>
+      <div class="sec-title" id="manual-title">點選六爻（初爻→上爻）— 點擊切換陰陽，勾選框框標記動爻（橘色）</div>
       <div class="yao-grid" id="manual-yaos"></div>
       <div class="q-row" style="margin-top:12px">
         <span class="q-label">問事：</span>
@@ -115,10 +143,13 @@ input::placeholder{color:#555}
         <button class="btn" onclick="resetManual()">重設</button>
         <button class="btn green" id="save-btn-manual" disabled onclick="openSaveModal('manual')">儲存/上傳</button>
         <span id="save-badge-manual" class="sync-badge"></span>
+        <button class="btn green" id="save-btn-ly" disabled onclick="openSaveModal('ly')">儲存/上傳</button>
+        <span id="save-badge-ly" class="sync-badge"></span>
         <button class="btn" id="dl-btn-manual" style="display:none" onclick="downloadImg('manual-result')">⬇ 下載圖片</button>
       </div>
     </div>
     <div id="manual-result"></div>
+    <div id="ly-result" style="display:none"></div>
   </div>
 
   <div class="panel" id="panel-number">
@@ -266,7 +297,7 @@ function doSave(key,pw){
   setBtn(btnId,true);setBadge(badgeId,'s-ing','送出中...');
   // 問事以按下儲存當下欄位裡的字為準
   var qEl=document.getElementById(result.qid);
-  var payload={
+  var payload=key==='ly'?lyPayload(result,pw,qEl?qEl.value:result.question):{
     pw:pw,
     timestamp:result.timestamp,method:result.method,question:qEl?qEl.value:result.question,
     detail:result.detail||'',
@@ -493,15 +524,162 @@ function updateClock(){
   var g=ganzhiText(n).split(' ');
   setRow('time-gz',g.length===3?[g[0],g[1]+' '+g[2],gzTimeText(n)]:['—']);
 }
+// ===== 六爻排盤（手動排爻的「六爻」模式）=====
+var manualMode='mh',lyBian=[false,false,false,false,false,false],lySsOpen=true;
+function curBian(){return manualMode==='ly'?lyBian:mBian;}
+function setManualMode(m){
+  manualMode=m;var ly=m==='ly';
+  document.getElementById('mode-mh').classList.toggle('on',!ly);
+  document.getElementById('mode-ly').classList.toggle('on',ly);
+  document.getElementById('panel-manual').classList.toggle('ly',ly);
+  document.getElementById('manual-result').style.display=ly?'none':'';
+  document.getElementById('ly-result').style.display=ly?'':'none';
+  document.getElementById('manual-title').textContent='點選六爻（初爻→上爻）— 點擊切換陰陽，勾選框框標記動爻（'+(ly?'橘色，可多選':'橘色')+'）';
+  initManual();
+}
+var ZWX='水土木木土火火土金金土水'; // 子～亥的五行
+var SHENG={木:'火',火:'土',土:'金',金:'水',水:'木'},KEW={木:'土',土:'水',水:'火',火:'金',金:'木'};
+// 納甲：每卦 [內卦, 外卦]，第一字天干、後三字地支（由下往上）
+var NAJIA={乾:['甲子寅辰','壬午申戌'],坤:['乙未巳卯','癸丑亥酉'],震:['庚子寅辰','庚午申戌'],巽:['辛丑亥酉','辛未巳卯'],坎:['戊寅辰午','戊申戌子'],離:['己卯丑亥','己酉未巳'],艮:['丙辰午申','丙戌子寅'],兌:['丁巳卯丑','丁亥酉未']};
+function najia(yao){
+  var lo=l2g(yao.slice(0,3)),up=l2g(yao.slice(3));
+  return [0,1,2,3,4,5].map(function(i){var s=NAJIA[(i<3?lo:up).name][i<3?0:1];return{g:s.charAt(0),z:s.charAt(1+i%3)};});
+}
+// 八宮：本宮、一世～五世、遊魂、歸魂
+function gongOf(yao){
+  var flips=[[],[0],[0,1],[0,1,2],[0,1,2,3],[0,1,2,3,4],[0,1,2,4],[4]],shi=[6,1,2,3,4,5,4,3];
+  for(var i=0;i<BAGUA.length;i++){
+    var pure=BAGUA[i].lines.concat(BAGUA[i].lines);
+    for(var j=0;j<8;j++){
+      var y=pure.slice();flips[j].forEach(function(k){y[k]=1-y[k];});
+      if(y.join('')===yao.join(''))return{g:BAGUA[i],pure:pure,shi:shi[j],hun:j===6?'遊魂':j===7?'歸魂':''};
+    }
+  }
+}
+// 六沖／六合：初四、二五、三上三組地支全沖或全合
+function chongHe(yao){
+  var z=najia(yao).map(function(x){return x.z;});
+  function all(p){return [0,1,2].every(function(i){return p.indexOf(z[i]+z[i+3])>=0||p.indexOf(z[i+3]+z[i])>=0;});}
+  return all(['子午','丑未','寅申','卯酉','辰戌','巳亥'])?'六沖卦':all(['子丑','寅亥','卯戌','辰酉','巳申','午未'])?'六合卦':'';
+}
+function zhiWx(z){return ZWX.charAt(ZHI.indexOf(z));}
+function liuqin(gw,z){var w=zhiWx(z);return w===gw?'兄':SHENG[gw]===w?'孫':KEW[gw]===w?'財':KEW[w]===gw?'官':'父';}
+function zz(i){return ZHI[((i%12)+12)%12];}
+function xunKong(gz){var s=(ZHI.indexOf(gz.charAt(1))-GAN.indexOf(gz.charAt(0))+12)%12;return zz(s+10)+zz(s+11);}
+// 神煞。c：日干 dg、日支 dz、月支 mz、年支 yz、本卦六爻地支 zs、世爻位 shi、世爻陰陽 yang、宮五行 gw
+function shenSha(c){
+  var m=ZHI.indexOf(c.mz),y=ZHI.indexOf(c.yz),mn=(m+10)%12,gi=GAN.indexOf(c.dg);
+  function tri(b,v){var t=['申子辰','寅午戌','巳酉丑','亥卯未'];for(var i=0;i<4;i++)if(t[i].indexOf(b)>=0)return v.charAt(i);}
+  function gan(v){return v.charAt(gi);}
+  var shiZ=c.zs[c.shi-1];
+  var pos=['子午','丑未','寅申','卯酉','辰戌','巳亥'].findIndex(function(p){return p.indexOf(shiZ)>=0;});
+  var shen=c.zs[pos];
+  function pick(wx){var a=c.zs.filter(function(z,i){return zhiWx(z)===wx;});return a.length?a.join(''):'無';}
+  // 胎爻：卦宮的子孫五行所胎之支（水土同宮）
+  var tai={金:'卯',木:'酉',水:'午',土:'午',火:'子'}[SHENG[c.gw]];
+  // 香閨、床帳由卦身推
+  var gs=zz((c.yang?0:6)+c.shi-1);
+  var season=['寅卯辰','巳午未','申酉戌','亥子丑'].findIndex(function(s){return s.indexOf(c.mz)>=0;});
+  return [
+    ['卦身',gs],['驛馬',tri(c.dz,'寅申亥巳')],['桃花',tri(c.dz,'酉卯午子')],['日祿',gan('寅卯巳午巳午申酉亥子')],
+    ['月德',tri(c.mz,'壬丙庚甲')],['災煞',tri(c.dz,'午子卯酉')],['劫煞',tri(c.dz,'巳亥寅申')],['貴人',['丑未','子申','亥酉','亥酉','丑未','子申','丑未','午寅','卯巳','卯巳'][gi]],
+    ['天醫',zz(m-1)],['文昌',gan('巳午申酉申酉亥子寅卯')],['將星',tri(c.dz,'子午酉卯')],['華蓋',tri(c.dz,'辰戌丑未')],
+    ['香閨',pick(KEW[zhiWx(gs)])],['世身',shen],['胎爻',tai],['床帳',pick(SHENG[zhiWx(gs)])],
+    ['羊刃',gan('卯寅午巳午巳酉申子亥')],['天馬','午申戌子寅辰'.charAt(mn%6)],['生氣',zz(m-2)],['死氣',zz(m+4)],
+    ['亡神',tri(c.mz,'亥巳申寅')],['病符',zz(y+1)],['喪門',zz(y+2)],['吊客',zz(y-2)],
+    ['破碎','子午卯酉'.indexOf(c.dz)>=0?'巳':'寅申巳亥'.indexOf(c.dz)>=0?'酉':'丑'],['游都',gan('丑子寅巳申丑子寅巳申')],['飛符',gan('巳辰卯寅丑午未申酉戌')],['血支',zz(m-1)],
+    ['孤辰','巳申亥寅'.charAt(season)],['寡宿','丑辰未戌'.charAt(season)],['官符',zz(m+4)],['死神',zz(m+3)]
+  ];
+}
+var JQNAME=['小寒','大寒','立春','雨水','驚蟄','春分','清明','穀雨','立夏','小滿','芒種','夏至','小暑','大暑','立秋','處暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
+// 目前的節氣 ～ 下一個節氣（表內是台灣時間）
+function jieQiText(t){
+  if(typeof QI==='undefined')return '—';
+  var y=t.getFullYear(),list=[];
+  [y-1,y,y+1].forEach(function(yy){
+    if(!JIE[yy]||!QI[yy])return;
+    for(var k=0;k<24;k++){
+      var s=(k%2?QI:JIE)[yy][k>>1],m=s.match(/^(\d+)-(\d+) (\d+):(\d+)$/);
+      list.push({ms:Date.UTC(yy,m[1]-1,+m[2],m[3]-8,+m[4]),txt:JQNAME[k]+' '+s.replace('-','/')});
+    }
+  });
+  var i=list.length-1;while(i>=0&&t.getTime()<list[i].ms)i--;
+  return i>=0&&list[i+1]?list[i].txt+' ～ '+list[i+1].txt:'—';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function lyBar(yang,moving){var m=moving?' ly-m':'';return yang?'<div class="ly-y'+m+'"></div>':'<div class="ly-n'+m+'"><i></i><i></i></div>';}
+function toggleSs(btn){lySsOpen=!lySsOpen;btn.closest('.ly-ss').classList.toggle('closed',!lySsOpen);btn.textContent=lySsOpen?'收起':'展開';}
+function lyCast(t){
+  t=t||new Date();
+  if(!HAS_CAL){alert('曆法對照表載入失敗，請重新整理頁面');return;}
+  var g=ganzhiText(t).split(' ');
+  if(g.length!==3){alert('日期超出範圍');return;}
+  var gz=[g[0].slice(0,2),g[1].slice(0,2),g[2].slice(0,2),gzTimeText(t).slice(0,2)];
+  var yao=mYaos.slice(),mv=lyBian.slice(),moving=mv.indexOf(true)>=0;
+  var bian=yao.map(function(v,i){return mv[i]?1-v:v;});
+  var ben=gongOf(yao),gw=ben.g.wx,bz=najia(yao),vz=najia(bian),vg=gongOf(bian),pz=najia(ben.pure);
+  var have=bz.map(function(x){return liuqin(gw,x.z);});
+  var ss=shenSha({dg:gz[2].charAt(0),dz:gz[2].charAt(1),mz:gz[1].charAt(1),yz:gz[0].charAt(1),zs:bz.map(function(x){return x.z;}),shi:ben.shi,yang:yao[ben.shi-1],gw:gw});
+  var shen=ss[0][1],ying=(ben.shi+2)%6+1;
+  var dg=GAN.indexOf(gz[2].charAt(0)),first=[0,0,1,1,2,3,4,4,5,5][dg];
+  function cell(x){return liuqin(gw,x.z)+' '+x.z+zhiWx(x.z)+' <span class="ly-g">'+x.g+'</span>';}
+  function name(y){return getGuaName(l2g(y.slice(3)),l2g(y.slice(0,3)));}
+  function pt(x){return liuqin(gw,x.z)+' '+x.z+zhiWx(x.z)+' '+x.g;}
+  function gt(h){return h.g.name+(h.hun?'·'+h.hun:'');}
+  var one=moving?'':' one';
+  var rows='',pr=[];
+  for(var i=5;i>=0;i--){
+    var sub=[];
+    var fq=liuqin(gw,pz[i].z);
+    if(have.indexOf(fq)<0)sub.push('伏神 '+fq+' '+pz[i].z+zhiWx(pz[i].z));
+    if(bz[i].z===shen)sub.push('卦身');
+    pr.push({g:['龍','雀','勾','蛇','虎','玄'][(first+i)%6],b:pt(bz[i]),by:yao[i],bm:mv[i]?1:0,sy:ben.shi===i+1?'世':ying===i+1?'應':'',c:moving?pt(vz[i]):'',cy:bian[i],sub:sub.join('　')});
+    var cls=mv[i]?' class="ly-o"':'';
+    rows+='<div class="ly-r'+one+'"><span class="ly-g">'+['龍','雀','勾','蛇','虎','玄'][(first+i)%6]+'</span><span'+cls+'>'+cell(bz[i])+'</span>'+lyBar(yao[i],mv[i])+
+      '<span>'+(ben.shi===i+1?'世':ying===i+1?'應':'')+'</span>'+
+      (moving?'<span class="ly-o">'+(mv[i]?(yao[i]?'○→':'×→'):'')+'</span>'+lyBar(bian[i],mv[i])+'<span'+cls+'>'+cell(vz[i])+'</span>':'')+
+      (sub.length?'<span class="ly-sub">'+sub.join('　')+'</span>':'')+'</div>';
+  }
+  function gongText(h){return h.g.name+(h.hun?'·<span class="ly-h">'+h.hun+'</span>':'');}
+  var head='<div class="ly-r ly-head'+one+'"><span style="grid-column:1/5">'+name(yao)+'（'+gongText(ben)+'）</span>'+
+    (moving?'<span style="grid-column:6/8">'+name(bian)+'（'+gongText(vg)+'）</span>':'')+'</div>';
+  var cb=chongHe(yao),cv=moving?chongHe(bian):'';
+  if(cb||cv)rows+='<div class="ly-r ly-foot'+one+'"><span style="grid-column:1/5">'+(cb?'本卦：'+cb:'')+'</span>'+
+    (moving?'<span style="grid-column:6/8">'+(cv?'變卦：'+cv:'')+'</span>':'')+'</div>';
+  var l=lunarAt(t.getFullYear(),t.getMonth()+1,t.getDate());
+  var date=t.getFullYear()+'/'+pad(t.getMonth()+1)+'/'+pad(t.getDate())+' '+pad(t.getHours())+':'+pad(t.getMinutes())+'（'+(l.leap?'閏':'')+LMONTH[l.m-1]+'月'+LDAY[l.d-1]+'）';
+  var table='<div class="ly-t"><span class="ly-k">日期</span><span class="ly-f">'+date+'</span><span class="ly-k">節氣</span><span class="ly-f">'+jieQiText(t)+'</span>'+
+    '<span class="ly-k">干支</span><span>'+gz[0]+'年</span><span class="ly-o">'+gz[1]+'月</span><span class="ly-o">'+gz[2]+'日</span><span>'+gz[3]+'時</span>'+
+    '<span class="ly-k">空亡</span>'+gz.map(function(x,i){return '<span'+(i===2?'':' class="ly-g"')+'>'+xunKong(x)+'</span>';}).join('')+'</div>';
+  var sst='<div class="ly-t ly-ss'+(lySsOpen?'':' closed')+'"><span class="ly-k">神煞<button type="button" class="ly-link" onclick="toggleSs(this)">'+(lySsOpen?'收起':'展開')+'</button></span><div class="ly-ssg">'+
+    ss.map(function(a){return '<span>'+a[0]+' '+a[1]+'</span>';}).join('')+'</div></div>';
+  var q=document.getElementById('q-manual').value;
+  document.getElementById('ly-result').innerHTML='<div class="sec">'+(q?'<div style="font-size:13px;color:#888;margin-bottom:8px">問事：'+esc(q)+'</div>':'')+
+    '<div class="sec-title">六爻排盤</div><div class="ly">'+table+sst+head+rows+'</div></div>';
+  // 存檔用：試算表「時間」欄（農曆＋國曆）、動爻、卦圖要畫的內容
+  var hh=t.getHours(),shiL=hh===23?'晚子時':(hh===0?'早子時':SC[getSC(hh)]);
+  var mvN=[];for(var k=0;k<6;k++)if(mv[k])mvN.push(['初','二','三','四','五','上'][k]);
+  lastResults['ly-result']={qid:'q-manual',question:q,method:'六爻',
+    timestamp:lunarText(l).replace(' ','')+' '+shiL+'\n（'+t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate()+' '+pad(hh)+':'+pad(t.getMinutes())+'）',
+    benName:name(yao)+'（'+gt(ben)+'）',bianName:moving?name(bian)+'（'+gt(vg)+'）':'',moveText:mvN.length?mvN.join('、')+'爻':'無',
+    moving:moving,date:date,gz:gz,kong:gz.map(xunKong),chong:cb,chongBian:cv,
+    benTitle:name(yao)+'（'+gt(ben)+'）',bianTitle:moving?name(bian)+'（'+gt(vg)+'）':'',rows:pr,ss:ss};
+  setBtn('save-btn-ly',false);setBadge('save-badge-ly','','');
+}
+function lyPayload(r,pw,q){
+  return {kind:'ly',pw:pw,timestamp:r.timestamp,method:r.method,question:q,benName:r.benName,bianName:r.bianName,moveText:r.moveText,
+    moving:r.moving,date:r.date,gz:r.gz,kong:r.kong,chong:r.chong,chongBian:r.chongBian,benTitle:r.benTitle,bianTitle:r.bianTitle,rows:r.rows,ss:r.ss};
+}
+
 var mYaos=[1,1,0,0,0,1],mBian=[false,false,false,false,false,false];
 // 只取一個動爻：勾新的就取消舊的
-function toggleBian(idx){var on=!mBian[idx];mBian=[false,false,false,false,false,false];mBian[idx]=on;initManual();}
+function toggleBian(idx){if(manualMode==='ly'){lyBian[idx]=!lyBian[idx];initManual();return;}var on=!mBian[idx];mBian=[false,false,false,false,false,false];mBian[idx]=on;initManual();}
 function initManual(){
   var g=document.getElementById('manual-yaos');
   g.innerHTML='';
   var names=['初爻','第2爻','第3爻','第4爻','第5爻','上爻'];
   for(var i=0;i<6;i++){(function(idx){
-    var y=mYaos[idx],bv=mBian[idx];
+    var y=mYaos[idx],bv=curBian()[idx];
     var wrap=document.createElement('div');
     wrap.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px;';
 
@@ -537,8 +715,8 @@ function initManual(){
     g.appendChild(wrap);
   })(i);}
 }
-function calcManual(){renderResult(mYaos.slice(),mBian.slice(),'manual-result','手動排爻',document.getElementById('q-manual').value);lastResults['manual-result'].qid='q-manual';}
-function resetManual(){mYaos=[1,1,1,1,1,1];mBian=[false,false,false,false,false,false];initManual();document.getElementById('manual-result').innerHTML='';document.getElementById('q-manual').value='';setBtn('save-btn-manual',true);setBadge('save-badge-manual','','');}
+function calcManual(){if(manualMode==='ly'){lyCast();return;}renderResult(mYaos.slice(),mBian.slice(),'manual-result','手動排爻',document.getElementById('q-manual').value);lastResults['manual-result'].qid='q-manual';}
+function resetManual(){mYaos=[1,1,1,1,1,1];mBian=[false,false,false,false,false,false];lyBian=[false,false,false,false,false,false];document.getElementById('ly-result').innerHTML='';initManual();document.getElementById('manual-result').innerHTML='';document.getElementById('q-manual').value='';setBtn('save-btn-manual',true);setBadge('save-badge-manual','','');setBtn('save-btn-ly',true);setBadge('save-badge-ly','','');}
 function clearNum(){['n1','n2','n3'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('num-calc-preview').innerHTML='';document.getElementById('q-number').value='';}
 // 切換哪一格排在前面（只換位置，填好的數字跟著欄位走）
 function setOrder(first){
