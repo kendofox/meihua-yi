@@ -82,14 +82,16 @@ input::placeholder{color:#555}
 #panel-manual:not(.ly) #save-btn-ly,#panel-manual:not(.ly) #save-badge-ly{display:none!important}
 #ly-result .sec{padding:.75rem .6rem}
 #ly-result .ly{max-width:480px;margin:0 auto}
+#ly-result .ly-hd{margin:0 0 10px;text-align:center}
+#ly-result .ly-dl{font-size:14px;line-height:1.9}
+#ly-result .ly-dl .ly-k{margin-right:10px}
 @media(min-width:760px){
 #ly-result .sec{padding:1rem 1.25rem}
 #ly-result .ly{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
 #ly-result .ly-L{padding-right:20px}
 #ly-result .ly-R{padding-left:20px;border-left:1px solid #333}
-#ly-result .ly-R .ly-head{margin-top:0}
-#ly-result .ly-r{grid-template-columns:18px minmax(64px,88px) minmax(28px,76px) 18px 28px minmax(28px,76px) minmax(64px,88px);column-gap:8px;font-size:13px}
-#ly-result .ly-r.one{grid-template-columns:18px minmax(70px,110px) minmax(50px,110px) 18px}
+#ly-result .ly-dl{font-size:15px}
+#ly-result .ly-t:not(.ly-ss){grid-auto-rows:30px;row-gap:0;align-items:center;font-size:13px}
 }
 .ly-t{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));gap:5px 2px;font-size:12px;text-align:center;align-items:start}
 .ly-k{color:#888;text-align:left}
@@ -98,10 +100,6 @@ input::placeholder{color:#555}
 .ly-ssg{grid-column:2/6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px}
 .ly-ss.closed .ly-ssg span:nth-child(n+5){display:none}
 .ly-link{background:none;border:none;color:#d4a84b;font-size:12px;cursor:pointer;padding:0;display:block;margin-top:2px}
-.ly-r{display:grid;grid-template-columns:14px minmax(58px,70px) minmax(24px,56px) 14px 24px minmax(24px,56px) minmax(58px,70px);column-gap:4px;justify-content:center;align-items:center;min-height:30px;padding:2px 0;border-top:1px solid #333;font-size:12px;white-space:nowrap}
-.ly-r.one{grid-template-columns:14px minmax(58px,84px) minmax(40px,90px) 14px}
-.ly-head{border-top:0;font-size:13px;font-weight:500;margin-top:6px;text-align:center}
-.ly-sub{grid-column:2/4;font-size:11px;color:#f87171;line-height:1.4}
 .ly-y{height:6px;background:#e8e8e8;border-radius:1px}
 .ly-n{height:6px;display:flex;justify-content:space-between}
 .ly-n i{width:42%;background:#e8e8e8;border-radius:1px}
@@ -109,7 +107,28 @@ input::placeholder{color:#555}
 .ly-o{color:#d4a84b}
 .ly-g{color:#777}
 .ly-h{color:#5ec8b5}
-.ly-foot{color:#6fbf73;text-align:center}
+#ly-result .ly-R{container-type:inline-size}
+.lx{display:grid;grid-template-columns:minmax(16px,22fr) minmax(40px,54fr) minmax(0,100fr) minmax(0,66fr) minmax(0,34fr) minmax(0,66fr) minmax(0,100fr);font-family:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-size:13px;font-size:clamp(12px,3.85cqw,17px)}
+.lx.one{grid-template-columns:minmax(16px,22fr) minmax(40px,54fr) minmax(0,100fr) minmax(0,66fr) minmax(0,34fr);width:62.5%;margin:0 auto}
+.lr,.lh0,.lf0{display:contents}
+.lc{display:flex;align-items:center;justify-content:center;padding:.75em 2px;border-top:1px solid #333;min-width:0;line-height:1.2}
+.lx-f,.lx-b,.lx-y,.lx-s,.lx-v,.lx-t,.lc.lv{border-left:1px solid #4a4a4a}
+.lx-b,.lx-t{justify-content:flex-start;padding-left:.35em;white-space:nowrap}
+.lx-f{font-size:.88em;white-space:nowrap}
+.lx-g{color:#7d7d7d}
+.lx-mv{background:rgba(212,168,75,.13)}
+.lx-dm{opacity:.45}
+.lq{font-weight:500;margin-right:.15em}
+.lx .ly-y,.lx .ly-n{width:84%;height:.78em}
+.lx .ly-y{border-radius:2px}
+.lx .ly-n i{border-radius:2px}
+.lx-s{flex-direction:column;gap:.2em}
+.lp{padding:.05em .5em;border-radius:1em;font-size:.82em;background:rgba(255,255,255,.1);color:#ccc;white-space:nowrap}
+.lp.shi{background:rgba(212,168,75,.22);color:#d4a84b}
+.lp.sn{background:rgba(94,200,181,.2);color:#5ec8b5}
+.lc.lx-h{border-top:0;padding:0 2px;min-height:30px;color:#d4a84b;font-weight:500;text-align:center}
+.lx-fl{font-weight:400;font-size:.88em;color:#7d7d7d}
+.lc.ly-foot{color:#6fbf73;text-align:center;font-size:.88em}
 
 .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:999;align-items:center;justify-content:center;}
 .modal-overlay.show{display:flex;}
@@ -137,7 +156,7 @@ input::placeholder{color:#555}
 
   <div class="panel active" id="panel-manual">
     <div class="sec">
-      <div class="flex-row" style="margin-bottom:10px">
+      <div class="flex-row owner-only" style="margin-bottom:10px">
         <button class="btn on" id="mode-mh" onclick="setManualMode('mh')">梅花</button>
         <button class="btn owner-only" id="mode-ly" onclick="setManualMode('ly')">六爻</button>
       </div>
@@ -616,6 +635,8 @@ function jieQiText(t){
   return i>=0&&list[i+1]?list[i].txt+' ～ '+list[i+1].txt:'—';
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var QCOL={'父':'#7aa7ff','兄':'#5ec8b5','孫':'#6fbf73','財':'#e0b44f','官':'#f87171'};
+function lyQ(q){return '<span class="lq" style="color:'+QCOL[q]+'">'+q+'</span>';}
 function lyBar(yang,moving){var m=moving?' ly-m':'';return yang?'<div class="ly-y'+m+'"></div>':'<div class="ly-n'+m+'"><i></i><i></i></div>';}
 function toggleSs(btn){lySsOpen=!lySsOpen;btn.closest('.ly-ss').classList.toggle('closed',!lySsOpen);btn.textContent=lySsOpen?'收起':'展開';}
 function lyCast(t){
@@ -631,40 +652,45 @@ function lyCast(t){
   var ss=shenSha({dg:gz[2].charAt(0),dz:gz[2].charAt(1),mz:gz[1].charAt(1),yz:gz[0].charAt(1),zs:bz.map(function(x){return x.z;}),shi:ben.shi,yang:yao[ben.shi-1],gw:gw});
   var shen=ss[0][1],ying=(ben.shi+2)%6+1;
   var dg=GAN.indexOf(gz[2].charAt(0)),first=[0,0,1,1,2,3,4,4,5,5][dg];
-  function cell(x){return liuqin(gw,x.z)+' '+x.z+zhiWx(x.z)+' <span class="ly-g">'+x.g+'</span>';}
+  function cell(x){return lyQ(liuqin(gw,x.z))+' '+x.z+zhiWx(x.z)+' <span class="ly-g">'+x.g+'</span>';}
   function name(y){return getGuaName(l2g(y.slice(3)),l2g(y.slice(0,3)));}
   function pt(x){return liuqin(gw,x.z)+' '+x.z+zhiWx(x.z)+' '+x.g;}
   function gt(h){return h.g.name+(h.hun?'·'+h.hun:'');}
   var one=moving?'':' one';
-  var rows='',pr=[];
-  for(var i=5;i>=0;i--){
-    var sub=[];
-    var fq=liuqin(gw,pz[i].z);
-    if(have.indexOf(fq)<0)sub.push('伏神 '+fq+' '+pz[i].z+zhiWx(pz[i].z));
-    if(bz[i].z===shen)sub.push('卦身');
-    pr.push({g:['龍','雀','勾','蛇','虎','玄'][(first+i)%6],b:pt(bz[i]),by:yao[i],bm:mv[i]?1:0,sy:ben.shi===i+1?'世':ying===i+1?'應':'',c:moving?pt(vz[i]):'',cy:bian[i],sub:sub.join('　')});
-    var cls=mv[i]?' class="ly-o"':'';
-    rows+='<div class="ly-r'+one+'"><span class="ly-g">'+['龍','雀','勾','蛇','虎','玄'][(first+i)%6]+'</span><span'+cls+'>'+cell(bz[i])+'</span>'+lyBar(yao[i],mv[i])+
-      '<span>'+(ben.shi===i+1?'世':ying===i+1?'應':'')+'</span>'+
-      (moving?'<span class="ly-o">'+(mv[i]?(yao[i]?'○→':'×→'):'')+'</span>'+lyBar(bian[i],mv[i])+'<span'+cls+'>'+cell(vz[i])+'</span>':'')+
-      (sub.length?'<span class="ly-sub">'+sub.join('　')+'</span>':'')+'</div>';
-  }
+  var rowsH='',pr=[];
   function gongText(h){return h.g.name+(h.hun?'·<span class="ly-h">'+h.hun+'</span>':'');}
-  var head='<div class="ly-r ly-head'+one+'"><span style="grid-column:1/5">'+name(yao)+'（'+gongText(ben)+'）</span>'+
-    (moving?'<span style="grid-column:6/8">'+name(bian)+'（'+gongText(vg)+'）</span>':'')+'</div>';
+  var LS=['龍','雀','勾','蛇','虎','玄'];
+  for(var i=5;i>=0;i--){
+    var fq=liuqin(gw,pz[i].z),fu=have.indexOf(fq)<0?fq+' '+pz[i].z+zhiWx(pz[i].z):'',sh=bz[i].z===shen;
+    var sub=[];if(fu)sub.push('伏神 '+fu);if(sh)sub.push('卦身');
+    var six=LS[(first+i)%6],yy=ben.shi===i+1?'世':ying===i+1?'應':'';
+    pr.push({g:six,b:pt(bz[i]),by:yao[i],bm:mv[i]?1:0,sy:yy,c:moving?pt(vz[i]):'',cy:bian[i],sub:sub.join('　'),fu:fu,sh:sh?1:0});
+    var m=mv[i]?' lx-mv':'',dm=moving&&pt(vz[i])===pt(bz[i])?' lx-dm':'';
+    rowsH+='<div class="lr"><div class="lc lx-g'+m+'" style="box-shadow:inset 3px 0 0 '+QCOL[liuqin(gw,bz[i].z)]+'">'+six+'</div>'+
+      '<div class="lc lx-f'+m+'"><span>'+(fu?'<span style="color:'+QCOL[fq]+'">'+fu+'</span>':'')+'</span></div>'+
+      '<div class="lc lx-b'+m+'"><span>'+cell(bz[i])+'</span></div>'+
+      '<div class="lc lx-y'+m+'">'+lyBar(yao[i],mv[i])+'</div>'+
+      '<div class="lc lx-s'+m+'">'+(yy?'<span class="lp'+(yy==='世'?' shi':'')+'">'+yy+'</span>':'')+(sh?'<span class="lp sn">身</span>':'')+'</div>'+
+      (moving?'<div class="lc lx-v'+m+dm+'">'+lyBar(bian[i],mv[i])+'</div><div class="lc lx-t'+m+dm+'"><span>'+cell(vz[i])+'</span></div>':'')+'</div>';
+  }
+  var heads='<div class="lh0"><div class="lc lx-h"></div><div class="lc lx-h lv"><span class="lx-fl">伏神</span></div>'+
+    '<div class="lc lx-h lv ly-head" style="grid-column:3/6"><span>'+name(yao)+'（'+gongText(ben)+'）</span></div>'+
+    (moving?'<div class="lc lx-h lv ly-head" style="grid-column:6/8"><span>'+name(bian)+'（'+gongText(vg)+'）</span></div>':'')+'</div>';
   var cb=chongHe(yao),cv=moving?chongHe(bian):'';
-  if(cb||cv)rows+='<div class="ly-r ly-foot'+one+'"><span style="grid-column:1/5">'+(cb?'本卦：'+cb:'')+'</span>'+
-    (moving?'<span style="grid-column:6/8">'+(cv?'變卦：'+cv:'')+'</span>':'')+'</div>';
+  var foot=(cb||cv)?'<div class="lf0"><div class="lc ly-foot" style="grid-column:1/6"><span>'+(cb?'本卦：'+cb:'')+'</span></div>'+
+    (moving?'<div class="lc ly-foot" style="grid-column:6/8"><span>'+(cv?'變卦：'+cv:'')+'</span></div>':'')+'</div>':'';
+  var board='<div class="lx'+one+'">'+heads+rowsH+foot+'</div>';
   var l=lunarAt(t.getFullYear(),t.getMonth()+1,t.getDate());
   var date=t.getFullYear()+'/'+pad(t.getMonth()+1)+'/'+pad(t.getDate())+' '+pad(t.getHours())+':'+pad(t.getMinutes())+'（'+(l.leap?'閏':'')+LMONTH[l.m-1]+'月'+LDAY[l.d-1]+'）';
-  var table='<div class="ly-t"><span class="ly-k">日期</span><span class="ly-f">'+date+'</span><span class="ly-k">節氣</span><span class="ly-f">'+jieQiText(t)+'</span>'+
+  var hd='<div class="ly-hd"><div class="ly-dl"><span class="ly-k">日期</span><span>'+date+'</span></div><div class="ly-dl"><span class="ly-k">節氣</span><span>'+jieQiText(t)+'</span></div></div>';
+  var table='<div class="ly-t">'+
     '<span class="ly-k">干支</span><span>'+gz[0]+'年</span><span class="ly-o">'+gz[1]+'月</span><span class="ly-o">'+gz[2]+'日</span><span>'+gz[3]+'時</span>'+
     '<span class="ly-k">空亡</span>'+gz.map(function(x,i){return '<span'+(i===2?'':' class="ly-g"')+'>'+xunKong(x)+'</span>';}).join('')+'</div>';
   var sst='<div class="ly-t ly-ss'+(lySsOpen?'':' closed')+'"><span class="ly-k">神煞<button type="button" class="ly-link" onclick="toggleSs(this)">'+(lySsOpen?'收起':'展開')+'</button></span><div class="ly-ssg">'+
     ss.map(function(a){return '<span>'+a[0]+' '+a[1]+'</span>';}).join('')+'</div></div>';
   var q=document.getElementById('q-manual').value;
   document.getElementById('ly-result').innerHTML='<div class="sec">'+(q?'<div style="font-size:13px;color:#888;margin-bottom:8px">問事：'+esc(q)+'</div>':'')+
-    '<div class="sec-title">六爻排盤</div><div class="ly"><div class="ly-L">'+table+sst+'</div><div class="ly-R">'+head+rows+'</div></div></div>';
+    '<div class="sec-title">六爻排盤</div>'+hd+'<div class="ly"><div class="ly-L">'+table+sst+'</div><div class="ly-R">'+board+'</div></div></div>';
   // 存檔用：試算表「時間」欄（農曆＋國曆）、動爻、卦圖要畫的內容
   var hh=t.getHours(),shiL=hh===23?'晚子時':(hh===0?'早子時':SC[getSC(hh)]);
   var mvN=[];for(var k=0;k<6;k++)if(mv[k])mvN.push(['初','二','三','四','五','上'][k]);
