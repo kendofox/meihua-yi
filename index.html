@@ -63,15 +63,18 @@ input::placeholder{color:#555}
 .date-line select.sel-month{flex-grow:1.65}
 .date-line input:focus,.date-line select:focus,.time-pick select:focus{outline:none;border-color:#d4a84b}
 .board-wrap{overflow-x:auto;margin-top:8px}
-.board{display:flex;align-items:flex-end;gap:0;min-width:620px}
-.zone{display:flex;gap:16px;align-items:flex-end}
-.board-sep{width:1px;background:#444;margin:0 16px;align-self:stretch}
+.board{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.zone{display:flex;gap:16px;align-items:flex-start}
+.board-sep{height:0;border-top:1px dashed #555;margin:16px 0 14px;align-self:stretch}
 .gcol{display:flex;flex-direction:column;align-items:center;width:64px}
 .gcol .g-label{font-size:11px;color:#888;text-align:center;margin-bottom:6px;width:100%}
 .gcol .g-svg-wrap{display:flex;justify-content:center;width:64px}
 .gcol .g-name{font-size:13px;font-weight:500;color:#e8e8e8;text-align:center;margin-top:6px;width:100%}
+.gcol .g-name.g-same{color:#d4a84b}
 .gcol .g-rel{font-size:11px;color:#888;text-align:center;margin-top:3px;min-height:16px;width:100%}
 .gcol .g-verd{font-size:12px;font-weight:500;text-align:center;margin-top:2px;min-height:18px;width:100%}
+@media(max-width:460px){.zone{gap:6px}.gcol{width:56px}.gcol .g-svg-wrap{width:56px}}
+@media(max-width:380px){.zone{gap:3px}.gcol{width:54px}.gcol .g-svg-wrap{width:54px}}
 .cg{color:#4ade80}.cr{color:#f87171}.ca{color:#d4a84b}
 .sync-badge{font-size:12px;padding:4px 10px;border-radius:6px}
 .s-ok{background:#1a3a2a;color:#4ade80}
@@ -308,7 +311,7 @@ function mkSVG(yaos,bians){
   }
   return s+'</svg>';
 }
-function gcolL(l,s,n){return '<div class="gcol"><div class="g-label">'+l+'</div><div class="g-svg-wrap">'+s+'</div><div class="g-name">'+n+'</div></div>';}
+function gcolL(l,s,n,same){return '<div class="gcol"><div class="g-label">'+l+'</div><div class="g-svg-wrap">'+s+'</div><div class="g-name'+(same?' g-same':'')+'">'+n+'</div></div>';}
 function gcolR(l,s,n,r,v){var vH=(v&&v.t)?'<div class="g-verd '+v.c+'">'+v.t+'</div>':'<div class="g-verd"></div>';var rH=r?'<div class="g-rel">'+r+'</div>':'<div class="g-rel"></div>';return '<div class="gcol"><div class="g-label">'+l+'</div><div class="g-svg-wrap">'+s+'</div><div class="g-name">'+n+'</div>'+rH+vH+'</div>';}
 function setBadge(id,cls,txt){var el=document.getElementById(id);if(!el)return;el.className='sync-badge '+(cls||'');el.textContent=txt||'';}
 function setBtn(id,dis){var el=document.getElementById(id);if(el)el.disabled=dis;}
@@ -329,7 +332,7 @@ function doSave(key,pw){
     pw:pw,
     timestamp:result.timestamp,method:result.method,question:qEl?qEl.value:result.question,
     detail:result.detail||'',
-    benName:result.benName,huName:result.huName,bianName:result.bianName,
+    benName:result.benName,huName:result.huName,bianName:result.bianName,cuoName:result.cuoName,zongName:result.zongName,
     ti_name:result.ti.name,ti_wx:result.ti.wx,yong_name:result.yong.name,yong_wx:result.yong.wx,
     huL_name:result.huL.name,huL_wx:result.huL.wx,huU_name:result.huU.name,huU_wx:result.huU.wx,
     bL_name:result.bL.name,bL_wx:result.bL.wx,yao6:result.yao6,bian6:result.bian6
@@ -361,6 +364,11 @@ function renderResult(yao6,bian6,container,method,question,detail){
   var bLL=l2g([bYao[0],bYao[1],bYao[2]]),bU=l2g([bYao[3],bYao[4],bYao[5]]);
   var huDisp=[huL.lines[0],huL.lines[1],huL.lines[2],huU.lines[0],huU.lines[1],huU.lines[2]];
   var benName=getGuaName(gU,gLL),huName=getGuaName(huU,huL),bianName=getGuaName(bU,bLL);
+  // 錯卦：六爻陰陽全反；綜卦：整個上下倒轉（第一爻變第六爻）
+  var cuo6=yao6.map(function(v){return 1-v;}),zong6=yao6.slice().reverse();
+  var cuoName=getGuaName(l2g([cuo6[3],cuo6[4],cuo6[5]]),l2g([cuo6[0],cuo6[1],cuo6[2]]));
+  var zongName=getGuaName(l2g([zong6[3],zong6[4],zong6[5]]),l2g([zong6[0],zong6[1],zong6[2]]));
+  var zongSame=zong6.every(function(v,i){return v===yao6[i];});
 
   // 體用判斷：看變爻在哪半邊
   var bianInLower=bian6[0]||bian6[1]||bian6[2]; // 變爻在下卦
@@ -381,7 +389,7 @@ function renderResult(yao6,bian6,container,method,question,detail){
   var q=question||'';
   var now=new Date();
   var ts=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
-  lastResults[container]={yao6:yao6,bian6:bian6,method:method,question:q,detail:detail||'',ti:ti,yong:yong,huL:huL,huU:huU,bL:bLL,bU:bU,benName:benName,huName:huName,bianName:bianName,timestamp:ts};
+  lastResults[container]={yao6:yao6,bian6:bian6,method:method,question:q,detail:detail||'',ti:ti,yong:yong,huL:huL,huU:huU,bL:bLL,bU:bU,benName:benName,huName:huName,bianName:bianName,cuoName:cuoName,zongName:zongName,timestamp:ts};
   // 啟用儲存按鈕
   if(container==='manual-result'){
     document.getElementById('save-btn-manual').disabled=false;
@@ -398,7 +406,7 @@ function renderResult(yao6,bian6,container,method,question,detail){
     setBadge('save-badge-time-custom','','');
     var dlt=document.getElementById('dl-btn-time');if(dlt)dlt.style.display='inline-block';
   }
-  var lz='<div class="zone">'+gcolL('本',mkSVG(yao6,bian6),benName)+gcolL('互',mkSVG(huDisp,null),huName)+gcolL('變',mkSVG(bYao,null),bianName)+'</div>';
+  var lz='<div class="zone">'+gcolL('本',mkSVG(yao6,bian6),benName)+gcolL('互',mkSVG(huDisp,null),huName)+gcolL('變',mkSVG(bYao,null),bianName)+gcolL('錯',mkSVG(cuo6,null),cuoName)+gcolL('綜',mkSVG(zong6,null),zongName,zongSame)+'</div>';
   var rz='<div class="zone">'+gcolR('體',mkSVG(ti.lines,null),ti.name+ti.wx,'',null)+gcolR('用',mkSVG(yong.lines,null),yong.name+yong.wx,rYong,vYong)+gcolR('下互',mkSVG(huL.lines,null),huL.name+huL.wx,rHuL,vHuL)+gcolR('上互',mkSVG(huU.lines,null),huU.name+huU.wx,rHuU,vHuU)+gcolR('變',mkSVG(bianGua.lines,null),bianGua.name+bianGua.wx,rB,vB)+'</div>';
   var qTag=q?'<div style="font-size:13px;color:#888;margin-bottom:8px">問事：'+q+'</div>':'';
   document.getElementById(container).innerHTML='<div class="sec">'+qTag+'<div class="sec-title">卦象結果 — '+method+'</div><div class="board-wrap"><div class="board">'+lz+'<div class="board-sep"></div>'+rz+'</div></div></div>';
@@ -807,10 +815,9 @@ function downloadImg(containerId){
   var board=el.querySelector('.board');
   var boardRect=board.getBoundingClientRect();
   var zones=board.querySelectorAll('.zone');
-  var lastZone=zones[zones.length-1];
-  var lastRect=lastZone.getBoundingClientRect();
-  // 實際內容寬度 = 最後zone右邊界 - board左邊界
-  var actualW=Math.round(lastRect.right - boardRect.left);
+  // 實際內容寬度 = 兩排裡最右邊的 zone 右邊界 - board左邊界
+  var actualW=0;
+  for(var zi=0;zi<zones.length;zi++){actualW=Math.max(actualW,Math.round(zones[zi].getBoundingClientRect().right-boardRect.left));}
   var captureH=board.scrollHeight;
   html2canvas(board,{
     backgroundColor:'#242424',
