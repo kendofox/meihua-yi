@@ -770,11 +770,13 @@ function setOrder(first){
   document.getElementById('order-up').classList.toggle('on',first==='up');
 }
 function calcNumber(){
-  var n1=parseInt(document.getElementById('n1').value)||0,n2=parseInt(document.getElementById('n2').value)||0,n3=parseInt(document.getElementById('n3').value)||0;
-  if(!n1||!n2){alert('下卦數字和上卦數字都要填');return;}
-  var upper=((n1-1)%8)+1,lower=n2?(((n2-1)%8)+1):((n1%8)||8),dong=n3?(((n3-1)%6)+1):(((n1+(n2||0))%6)||6);
+  var s1=document.getElementById('n1').value.trim(),s2=document.getElementById('n2').value.trim();
+  var n1=parseInt(s1)||0,n2=parseInt(s2)||0,n3=parseInt(document.getElementById('n3').value)||0;
+  if(s1===''||s2===''){alert('下卦數字和上卦數字都要填');return;}
+  if(n1===0&&n2===0){alert('上卦數字和下卦數字不能同時是 0');return;}
+  var upper=((n1-1)%8)+1,lower=((n2-1)%8)+1,dong=n3?(((n3-1)%6)+1):(((n1+(n2||0))%6)||6);
   var ug=n2g(upper),lg=n2g(lower),y6=lg.lines.concat(ug.lines),b6=[false,false,false,false,false,false];b6[dong-1]=true;
-  document.getElementById('num-calc-preview').innerHTML='<div class="calc-row" style="margin-bottom:10px">上卦：'+n1+' ÷ 8 餘 <b>'+(n1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b>　下卦：'+(n2?n2+' ÷ 8 餘 <b>'+(n2%8)+'</b>':'同上 <b>'+lower)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+(n3?n3:n1+(n2?'+'+n2:''))+' ÷ 6 餘 <b>'+(n3?n3%6:(n1+(n2||0))%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
+  document.getElementById('num-calc-preview').innerHTML='<div class="calc-row" style="margin-bottom:10px">上卦：'+n1+' ÷ 8 餘 <b>'+(n1%8)+'</b> → <b>'+ug.name+'('+ug.wx+')</b>　下卦：'+n2+' ÷ 8 餘 <b>'+(n2%8)+'</b> → <b>'+lg.name+'('+lg.wx+')</b>　動爻：'+(n3?n3:n1+'+'+n2)+' ÷ 6 餘 <b>'+(n3?n3%6:(n1+(n2||0))%6)+'</b> → 第 <b>'+dong+'</b> 爻動</div>';
   renderResult(y6,b6,'number-result','數字起卦',document.getElementById('q-number').value,n2+'／'+n1+'／'+(n3||n1+n2));
   lastResults['number-result'].qid='q-number';
 }
